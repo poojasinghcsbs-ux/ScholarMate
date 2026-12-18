@@ -1,3 +1,58 @@
 'use client';
-import {useParams} from 'next/navigation';import Portal,{useStudent} from '../../components/Portal';import ScholarCard from '../../components/ScholarCard';import {scholarships,profileComplete,getMatch} from '../../lib/scholarships';import {useState} from 'react';import Link from 'next/link';
-export default function Details(){const {id}=useParams();const scholarship=scholarships.find(s=>s.id===id)||scholarships[0];const {signedIn,student}=useStudent();const [tab,setTab]=useState('Overview');const ready=signedIn&&profileComplete(student);const content={Overview:<><h2>About the Scholarship</h2><p>This scholarship supports deserving students pursuing higher education in India. Review the information below and complete your profile to check your personal eligibility.</p><h2>Key Highlights</h2><div className="highlights"><div><i>★</i><span><b>{scholarship.type}</b><small>Selection type</small></span></div><div><i>♙</i><span><b>For Indian citizens</b><small>All India</small></span></div><div><i>₹</i><span><b>{scholarship.amount}</b><small>Financial support</small></span></div><div><i>↻</i><span><b>Renewable</b><small>Based on academic performance</small></span></div><div><i>▣</i><span><b>Open to all streams</b><small>Subject to criteria</small></span></div><div><i>✦</i><span><b>Mentorship support</b><small>Career guidance</small></span></div></div></>,Eligibility:<><h2>Eligibility Criteria</h2><p>Applicants should be enrolled in a recognised programme, meet scholarship-specific academic requirements and provide required documents.</p><ul><li>Indian citizen</li><li>Eligible education level: {scholarship.level}</li><li>Academic and financial details are verified at application time</li></ul></>,Benefits:<><h2>Scholarship Benefits</h2><p><b>{scholarship.amount}</b> financial support, mentoring support and renewable assistance based on applicable terms.</p></>,Documents:<><h2>Documents Required</h2><p>Latest marksheet, photo ID, income certificate where applicable and bank details. Upload options unlock after profile completion.</p></>, 'Application Process':<><h2>Application Process</h2><ol><li>Complete profile</li><li>Check eligibility</li><li>Prepare documents</li><li>Submit application online</li></ol></>, 'Important Dates':<><h2>Important Dates</h2><p>Application deadline: <b>{scholarship.deadline}</b></p><p>Shortlisting and result dates will be announced by the provider.</p></>};return <Portal active="Find Scholarships"><div className="page"><p className="crumb"><Link href="/scholarships">← Find Scholarships</Link> › Scholarship Details</p><section className="hero-banner"><img src="/assets/scholarship-details-banner.jpeg" alt="For a greater tomorrow"/><div className="hero-content"><h1>{scholarship.title}</h1><p><b>{scholarship.provider}</b></p><p>{scholarship.description}</p></div></section><div className="tabbar">{Object.keys(content).map(t=><button key={t} className={tab===t?'active':''} onClick={()=>setTab(t)}>{t}</button>)}</div><div className="details-grid"><section className="detail-content"><article className="panel">{content[tab]}</article><div className="two-panels"><article className="panel"><h2>Quick Information</h2><p>Amount: {scholarship.amount}</p><p>Level: {scholarship.level}</p><p>Deadline: {scholarship.deadline}</p></article><article className="panel"><h2>About Provider</h2><p>{scholarship.provider} supports students through education initiatives and scholarships.</p></article></div></section><aside className="details-side"><article className="panel"><button className="primary" onClick={()=>alert(!signedIn?'Please log in before applying.':!ready?'Complete your profile before applying.':'Application started.')}>Apply Now →</button><button className="primary" style={{background:'#fff',color:'#801827',border:'1px solid #801827'}} onClick={()=>alert(signedIn?'Scholarship saved.':'Please log in to save scholarships.')}>♡ Save Scholarship</button></article><article className="panel notice"><b>{ready?`Your estimated match: ${getMatch(scholarship,student)}%`:'Complete your profile to check eligibility'}</b><p>{ready?'Your match is calculated from your submitted profile details.':'Your personal eligibility and match percentage are shown only after academic and eligibility details are added.'}</p>{!ready&&<Link href="/profile">Complete Profile →</Link>}</article><article className="panel"><h2>Provider Information</h2><img src={scholarship.logo} style={{height:45,maxWidth:100,objectFit:'contain'}} alt=""/><p>{scholarship.provider}</p></article></aside></div><section className="footer-banner"><i>💡</i><span><b>Not the right fit?</b><small>Get personalised scholarship recommendations based on your profile.</small></span><Link href="/recommendations" className="primary">View AI Recommendations →</Link></section></div></Portal>}
+
+import { useParams } from 'next/navigation';
+import Portal, { useStudent } from '../../components/Portal';
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { apiRequest } from '../../lib/api';
+
+export default function Details() {
+  const { id } = useParams();
+  const { signedIn, student } = useStudent();
+  const [scholarship, setScholarship] = useState(null);
+  const [tab, setTab] = useState('Overview');
+  const [loading, setLoading] = useState(true);
+  const [message, setMessage] = useState('');
+  const [applying, setApplying] = useState(false);
+
+  useEffect(() => {
+    apiRequest(`/api/scholarships/${id}`)
+      .then(setScholarship)
+      .catch(error => setMessage(error.message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const apply = async () => {
+    if (!signedIn) {
+      setMessage('Please log in before applying.');
+      return;
+    }
+    setApplying(true);
+    setMessage('');
+    try {
+      await apiRequest('/api/students/me/applications', {
+        method: 'POST',
+        body: JSON.stringify({ scholarshipId: Number(id), notes: '' })
+      });
+      setMessage('Application submitted successfully.');
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setApplying(false);
+    }
+  };
+
+  if (loading) return <Portal active="Find Scholarships"><div className="page"><p className="subcopy">Loading scholarship details...</p></div></Portal>;
+  if (!scholarship) return <Portal active="Find Scholarships"><div className="page"><p className="form-note" role="alert">{message || 'Scholarship not found.'}</p></div></Portal>;
+
+  const content = {
+    Overview: <><h2>About the Scholarship</h2><p>{scholarship.description || 'Review the information below and complete your profile to check your eligibility.'}</p></>,
+    Eligibility: <><h2>Eligibility Criteria</h2><p>{scholarship.eligibilityCriteria || 'Eligibility criteria are listed by the provider.'}</p></>,
+    Benefits: <><h2>Scholarship Benefits</h2><p>{scholarship.amount ? `Financial support: ₹${Number(scholarship.amount).toLocaleString('en-IN')}` : 'Amount not specified.'}</p></>,
+    Documents: <><h2>Documents Required</h2><p>Prepare your marksheet, photo ID, income certificate where applicable and bank details.</p></>,
+    'Application Process': <><h2>Application Process</h2><ol><li>Complete your profile</li><li>Check eligibility</li><li>Prepare documents</li><li>Submit this application</li></ol></>,
+    'Important Dates': <><h2>Important Dates</h2><p>Application deadline: <b>{scholarship.deadline || 'Not specified'}</b></p></>
+  };
+
+  return <Portal active="Find Scholarships"><div className="page"><p className="crumb"><Link href="/scholarships">← Find Scholarships</Link> › Scholarship Details</p><section className="hero-banner"><img src="/assets/scholarship-details-banner.jpeg" alt="For a greater tomorrow"/><div className="hero-content"><h1>{scholarship.title}</h1><p><b>{scholarship.provider}</b></p><p>{scholarship.description}</p></div></section><div className="tabbar">{Object.keys(content).map(t=><button key={t} className={tab===t?'active':''} onClick={()=>setTab(t)}>{t}</button>)}</div><div className="details-grid"><section className="detail-content"><article className="panel">{content[tab]}</article></section><aside className="details-side"><article className="panel"><button className="primary" onClick={apply} disabled={applying}>{applying?'Submitting...':'Apply Now →'}</button><button className="primary" style={{background:'#fff',color:'#801827',border:'1px solid #801827'}} onClick={()=>setMessage(signedIn?'Scholarship saved.':'Please log in to save scholarships.')}>♡ Save Scholarship</button>{message&&<p className="form-note" role="status">{message}</p>}</article><article className="panel notice"><b>Profile eligibility</b><p>{student.fullName?'Your profile is used to evaluate application eligibility.':'Complete your profile before applying.'}</p>{signedIn&&<Link href="/profile">Complete Profile →</Link>}</article></aside></div></div></Portal>;
+}

@@ -54,15 +54,7 @@ public class AuthService {
         if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
             throw new InvalidCredentialsException("Invalid email or password.");
         }
-
-        public String generateToken(String email) {
-    return Jwts.builder()
-            .subject(email)
-            .issuedAt(new Date())
-            .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-            .signWith(getSigningKey())
-            .compact();
-}
+        String token = jwtService.generateToken(user.getEmail());
         UserResponse userResponse = new UserResponse(user.getId(), user.getFullName(), user.getEmail());
 
         return new AuthResponse(token, "Bearer", userResponse);

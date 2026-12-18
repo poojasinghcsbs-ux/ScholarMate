@@ -1,4 +1,3 @@
-
 package com.scholarmate;
 
 import org.springframework.boot.SpringApplication;
