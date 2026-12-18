@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { EDUCATION_LEVELS, label, PROVIDER_TYPES, statusText } from "../lib/labels";
+import { EDUCATION_LEVELS, label, matchLine, PROVIDER_TYPES, statusText } from "../lib/labels";
 
-/** A scholarship from GET /api/scholarships. */
-export default function ScholarshipCard({ scholarship: s }) {
+/**
+ * A scholarship from the API. For a signed-in student it carries `match`; `showHint` explains
+ * a single missed rule in the student's own numbers instead of naming the rule.
+ */
+export default function ScholarshipCard({ scholarship: s, showHint = false }) {
   const levels = s.educationLevels.length
     ? s.educationLevels.map((l) => label(EDUCATION_LEVELS, l)).join(", ")
     : "All levels";
@@ -17,6 +20,11 @@ export default function ScholarshipCard({ scholarship: s }) {
       </h3>
       <p>{s.provider}</p>
       <p className="amount-line">{s.amountText}</p>
+      {s.match && (
+        <p className={`match-line ${s.match.status.toLowerCase()}`}>
+          {matchLine(s.match, { showHint })}
+        </p>
+      )}
       <div className="chips">
         <span>{levels}</span>
         {s.categories.length > 0 && <span>{s.categories.join(" / ")}</span>}

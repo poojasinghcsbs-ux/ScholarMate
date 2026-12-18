@@ -2,7 +2,6 @@ package com.scholarmate.dto;
 
 import com.scholarmate.entity.Scholarship;
 
-import java.time.LocalDate;
 import java.util.List;
 
 /** Everything about one scholarship, for its details page. */
@@ -16,8 +15,9 @@ public record ScholarshipDetail(
         List<ScholarshipRuleResponse> rules
 ) {
 
-    public static ScholarshipDetail from(Scholarship s, LocalDate today) {
-        return new ScholarshipDetail(ScholarshipSummary.from(s, today), s.getDescription(), s.getApplyUrl(),
+    /** {@code summary} carries the student's match when one is given. */
+    public static ScholarshipDetail from(ScholarshipSummary summary, Scholarship s) {
+        return new ScholarshipDetail(summary, s.getDescription(), s.getApplyUrl(),
                 s.getSourceUrl(), s.getRenewalNotes(), List.copyOf(s.getRequiredDocuments()),
                 s.getRules().stream().map(ScholarshipRuleResponse::from).toList());
     }

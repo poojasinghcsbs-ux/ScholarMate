@@ -55,6 +55,11 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.UNAUTHORIZED, ex.getMessage(), null);
     }
 
+    @ExceptionHandler(LoginRequiredException.class)
+    public ResponseEntity<ErrorResponse> handleLoginRequired(LoginRequiredException ex) {
+        return respond(HttpStatus.UNAUTHORIZED, ex.getMessage(), null);
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ErrorResponse> handleAuthentication(AuthenticationException ex) {
         return respond(HttpStatus.UNAUTHORIZED, "Please log in again.", null);

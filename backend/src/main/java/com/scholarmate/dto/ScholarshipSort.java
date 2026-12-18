@@ -5,5 +5,7 @@ public enum ScholarshipSort {
     DEADLINE,
     /** Largest yearly amount first; amounts that depend on fees come last. */
     AMOUNT,
-    TITLE
+    TITLE,
+    /** Signed-in students only: eligible first, then the closest matches. */
+    MATCH
 }

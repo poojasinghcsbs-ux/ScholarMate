@@ -32,22 +32,31 @@ public record StudentProfileResponse(
         LocalDateTime updatedAt
 ) {
 
-    public static StudentProfileResponse from(StudentProfile p) {
-        Object[] used = {
+    /** The fields counted for "profile complete". CGPA isn't one: school students don't have it. */
+    private static Object[] countedFields(StudentProfile p) {
+        return new Object[] {
                 p.getGender(), p.getCategory(), p.getDomicileState(), p.getHasDisability(), p.getMinority(),
                 p.getEducationLevel(), p.getCourse(), p.getInstitution(), p.getYearOfStudy(),
                 p.getClass10Percentage(), p.getClass12Percentage(), p.getBpl(), p.getAnnualFamilyIncome()
         };
-        int completed = (int) Stream.of(used)
+    }
+
+    public static final int TOTAL_FIELDS = 13;
+
+    public static int completedFields(StudentProfile p) {
+        return (int) Stream.of(countedFields(p))
                 .filter(v -> v != null && !(v instanceof String s && s.isBlank()))
                 .count();
+    }
+
+    public static StudentProfileResponse from(StudentProfile p) {
         return new StudentProfileResponse(
                 p.getUser().getFullName(), p.getUser().getEmail(),
                 name(p.getGender()), name(p.getCategory()), p.getDomicileState(),
                 p.getHasDisability(), p.getMinority(),
                 name(p.getEducationLevel()), p.getCourse(), p.getInstitution(), p.getYearOfStudy(),
                 p.getCgpa(), p.getClass10Percentage(), p.getClass12Percentage(),
-                p.getBpl(), p.getAnnualFamilyIncome(), completed, used.length, p.getUpdatedAt());
+                p.getBpl(), p.getAnnualFamilyIncome(), completedFields(p), TOTAL_FIELDS, p.getUpdatedAt());
     }
 
     private static String name(Enum<?> value) {

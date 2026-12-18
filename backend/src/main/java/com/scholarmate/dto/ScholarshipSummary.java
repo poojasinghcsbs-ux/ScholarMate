@@ -12,7 +12,8 @@ import java.util.List;
 /**
  * A scholarship as shown in the list. {@code educationLevels}, {@code categories} and
  * {@code states} are empty when the scholarship has no rule on them (open to all).
- * {@code daysLeft} is set only while applications are open.
+ * {@code daysLeft} is set only while applications are open. {@code match} is set only for a
+ * signed-in student.
  */
 public record ScholarshipSummary(
         Long id,
@@ -31,7 +32,8 @@ public record ScholarshipSummary(
         List<String> states,
         List<String> requirements,
         String onlyFor,
-        boolean renewable
+        boolean renewable,
+        MatchResponse match
 ) {
 
     public static ScholarshipSummary from(Scholarship s, LocalDate today) {
@@ -40,7 +42,12 @@ public record ScholarshipSummary(
         return new ScholarshipSummary(s.getId(), s.getSlug(), s.getTitle(), s.getProvider(), s.getProviderType().name(),
                 s.getAmountText(), s.getAmountValue(), s.getOpensOn(), s.getDeadline(), status, daysLeft,
                 allowed(s, RuleField.EDUCATION_LEVEL), allowed(s, RuleField.CATEGORY), allowed(s, RuleField.DOMICILE_STATE),
-                s.getRules().stream().map(ScholarshipRule::getLabel).toList(), s.getOnlyFor(), s.isRenewable());
+                s.getRules().stream().map(ScholarshipRule::getLabel).toList(), s.getOnlyFor(), s.isRenewable(), null);
+    }
+
+    public ScholarshipSummary withMatch(MatchResponse match) {
+        return new ScholarshipSummary(id, slug, title, provider, providerType, amountText, amountValue, opensOn, deadline,
+                status, daysLeft, educationLevels, categories, states, requirements, onlyFor, renewable, match);
     }
 
     public static ScholarshipStatus statusOn(Scholarship s, LocalDate today) {

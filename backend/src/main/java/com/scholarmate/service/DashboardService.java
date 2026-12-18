@@ -31,7 +31,7 @@ public class DashboardService {
         Long studentId = students.findByEmail(email).getId();
         var deadlines = applications
                 .findByStudentIdAndScholarshipDeadlineGreaterThanEqualOrderByScholarshipDeadlineAsc(
-                        studentId, LocalDate.now(clock))
+                        studentId, LocalDate.now(clock.withZone(ScholarshipService.INDIA)))
                 .stream()
                 .limit(UPCOMING_LIMIT)
                 .map(application -> new DashboardResponse.UpcomingDeadline(

@@ -1,14 +1,26 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
 import Portal from "../components/Portal";
 import ScholarshipCard from "../components/ScholarshipCard";
 import { apiRequest } from "../lib/api";
 import { INDIAN_STATES, UNION_TERRITORIES } from "../lib/indianStates";
 import { CATEGORIES, EDUCATION_LEVELS, PROVIDER_TYPES, SORTS } from "../lib/labels";
+import { useSession } from "../lib/session";
 
-const FILTERS = ["q", "level", "category", "state", "providerType", "openOnly", "sort"];
+const FILTERS = [
+  "q",
+  "level",
+  "category",
+  "state",
+  "providerType",
+  "openOnly",
+  "eligibleOnly",
+  "sort",
+];
+const MATCH_SORT = ["MATCH", "Best match for me"];
 
 function Filter({ label, value, onChange, options, any }) {
   return (
@@ -30,12 +42,14 @@ function ScholarshipList() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const query = params.toString();
+  const { ready, signedIn } = useSession();
+  // A signed-in student gets their match on every card, so refetch when that changes.
+  const query = `${params}|${signedIn}`;
   const [text, setText] = useState(params.get("q") ?? "");
   // True only between a keystroke and the search it triggers, so Back/Forward never re-applies old text.
   const typed = useRef(false);
   const [result, setResult] = useState({ query: null, items: [], error: "" });
-  const loading = result.query !== query;
+  const loading = !ready || result.query !== query;
 
   const setFilter = (name, value) => {
     const next = new URLSearchParams(params);
@@ -55,6 +69,7 @@ function ScholarshipList() {
   });
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     const api = new URLSearchParams();
     for (const name of FILTERS) if (params.get(name)) api.set(name, params.get(name));
@@ -64,7 +79,7 @@ function ScholarshipList() {
     return () => {
       active = false;
     };
-  }, [query, params]);
+  }, [query, params, ready]);
 
   const filtered = FILTERS.some((name) => name !== "sort" && params.get(name));
 
@@ -136,8 +151,27 @@ function ScholarshipList() {
             label="Sort by"
             value={params.get("sort") ?? "DEADLINE"}
             onChange={(v) => setFilter("sort", v === "DEADLINE" ? "" : v)}
-            options={SORTS}
+            options={signedIn ? [MATCH_SORT, ...SORTS] : SORTS}
           />
+          {signedIn ? (
+            <label className="check-row">
+              <input
+                type="checkbox"
+                checked={params.get("eligibleOnly") === "true"}
+                onChange={(e) => setFilter("eligibleOnly", e.target.checked ? "true" : "")}
+              />
+              Only ones I qualify for
+            </label>
+          ) : (
+            <p className="form-note">
+              <Link
+                href={`/login?next=${encodeURIComponent(params.size ? `${pathname}?${params}` : pathname)}`}
+              >
+                Log in
+              </Link>{" "}
+              to see which scholarships you qualify for.
+            </p>
+          )}
           <label className="check-row">
             <input
               type="checkbox"

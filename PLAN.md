@@ -116,7 +116,7 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Pages: Login, Signup (live password rules, show/hide, field errors), Profile in three steps with saved progress. Expired sessions return to login and then to the page the student was on.
 - [x] Tests: 40 backend tests (unit and integration).
 
-### Phase 2: scholarship data (done, branch `feature/foundation`)
+### Phase 2: scholarship data (done, branch `features`)
 
 - [x] `scholarship_rules` table: field, operator (`GTE`, `LTE`, `EQ`, `IN`, `NOT_IN`, `BOOL`), values (JSON array), label, must-meet, weight.
 - [x] Scholarship fields: slug, provider type, opening date, deadline (empty for "not announced"), amount text and yearly amount value, required documents, apply link, official source link, "Only for" note, renewable flag and renewal notes.
@@ -124,14 +124,16 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Profile gets a BPL card field, used by one scheme's rules.
 - [x] Public search API: text, level, category, state, provider type, open now; sort by closing date, amount or name. Status (open, upcoming, not announced, closed) uses the date in India.
 - [x] Pages: scholarship list (filters kept in the page address) and details (overview, eligibility, documents, how to apply, official source, track in My Applications).
-- [ ] Moved to phase 3, because they need the eligibility engine: "only ones I qualify for" and sorting by best match.
+- [x] "Only ones I qualify for" and sorting by best match: moved to phase 3, which needed the eligibility engine, and done there.
 
-### Phase 3: eligibility engine and recommendations
+### Phase 3: eligibility engine and recommendations (done, branch `features`)
 
-- `EligibilityEngine` (pure Java, no database): per rule passed, failed or unknown, with a plain-language hint; overall status and weighted score.
-- Port all engine test cases to JUnit.
-- `GET /api/students/me/recommendations` returns the three groups (recommended, might fit, almost eligible).
-- Scholarship detail returns the rule-by-rule breakdown for the logged-in student.
+- [x] `EligibilityEngine` (plain Java, no database): each rule met, not met or unknown, with a plain-language reason using the student's own value ("Must be ₹2,50,000 or less; your family income is ₹2,80,000."); overall status (eligible, maybe, not eligible) and weighted score.
+- [x] A scholarship's "only for" note can't be checked from a profile, so it is shown as a condition to confirm, and those scholarships are listed after the others.
+- [x] The prototype's engine test cases ported to JUnit, plus service and API tests (70 backend tests).
+- [x] `GET /api/students/me/recommendations`: scholarships that aren't closed, in three groups: you qualify, could qualify (profile missing details), just missed (one limit on marks, income or year).
+- [x] Signed in, the scholarship list and details carry the student's match; the list can keep only eligible ones and sort by best match.
+- [x] Pages: Recommendations and Dashboard rebuilt on the API; Eligibility tab shows each rule ticked or crossed with the reason. Placeholder scholarship data removed.
 
 ### Phase 4: applications and documents
 

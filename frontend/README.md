@@ -41,4 +41,4 @@ app/lib/          API client, login session and helpers
 public/assets/    images
 ```
 
-Find Scholarships and the scholarship details page load the 61 verified scholarships from the API. The dashboard and recommendations pages still use the placeholder list in `app/lib/scholarships.js` and the old `ScholarCard`; they move to the API with the eligibility engine in phase 3 of `PLAN.md`.
+Find Scholarships, scholarship details, Recommendations and the Dashboard all load the 61 verified scholarships from the API. For a signed-in student each scholarship carries their match, worked out by the backend's eligibility engine; the pages only display it (`app/lib/labels.js` has the wording).

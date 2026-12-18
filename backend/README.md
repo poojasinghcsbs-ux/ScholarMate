@@ -87,19 +87,22 @@ src/main/resources/db/migration/   Flyway SQL migrations
 
 Every endpoint except signup, login and the scholarship list and details needs an `Authorization: Bearer <token>` header.
 
-Scholarship filters: `level` (`CLASS_11_12`, `DIPLOMA`, `UNDERGRADUATE`, `POSTGRADUATE`, `DOCTORATE`), `category` (`GENERAL`, `EWS`, `OBC`, `SC`, `ST`), `state` (state or UT name), `providerType` (`CENTRAL_GOVT`, `STATE_GOVT`, `PRIVATE`), `openOnly=true`, `sort` (`DEADLINE`, `AMOUNT`, `TITLE`). A scholarship with no rule on level, category or state is open to all, so it matches any value of that filter.
+Scholarship filters: `level` (`CLASS_11_12`, `DIPLOMA`, `UNDERGRADUATE`, `POSTGRADUATE`, `DOCTORATE`), `category` (`GENERAL`, `EWS`, `OBC`, `SC`, `ST`), `state` (state or UT name), `providerType` (`CENTRAL_GOVT`, `STATE_GOVT`, `PRIVATE`), `openOnly=true`, `sort` (`DEADLINE`, `AMOUNT`, `TITLE`). Signed in, also `eligibleOnly=true` and `sort=MATCH`; a guest asking for these gets 401. A scholarship with no rule on level, category or state is open to all, so it matches any value of that filter.
 
-| Method    | Path                                                                         | Purpose                                                        |
-| --------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| POST      | `/api/auth/signup`                                                           | Create a student account                                       |
-| POST      | `/api/auth/login`                                                            | Log in and receive a token                                     |
-| GET       | `/api/auth/me`                                                               | The logged-in user                                             |
-| GET, PUT  | `/api/students/me/profile`                                                   | Read or save the logged-in student's profile                   |
-| GET       | `/api/scholarships?q=&level=&category=&state=&providerType=&openOnly=&sort=` | Search scholarships (no login needed)                          |
-| GET       | `/api/scholarships/{slug}`                                                   | One scholarship with its rules and documents (no login needed) |
-| POST, GET | `/api/students/me/applications`                                              | Apply, or list my applications                                 |
-| PATCH     | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                    |
-| GET       | `/api/students/me/dashboard`                                                 | Dashboard summary                                              |
+With an `Authorization` header, every scholarship in the list and details also carries `match`: the student's `status` (`ELIGIBLE`, `MAYBE`, `NOT_ELIGIBLE`), `score` (0-100), `toConfirm` (the "only for" condition, if any) and `checks`, one per rule, each `MET`, `NOT_MET` or `UNKNOWN` with the student's value and the reason. The rules are checked by `eligibility/EligibilityEngine`.
+
+| Method    | Path                                                                         | Purpose                                                                                        |
+| --------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| POST      | `/api/auth/signup`                                                           | Create a student account                                                                       |
+| POST      | `/api/auth/login`                                                            | Log in and receive a token                                                                     |
+| GET       | `/api/auth/me`                                                               | The logged-in user                                                                             |
+| GET, PUT  | `/api/students/me/profile`                                                   | Read or save the logged-in student's profile                                                   |
+| GET       | `/api/scholarships?q=&level=&category=&state=&providerType=&openOnly=&sort=` | Search scholarships (no login needed)                                                          |
+| GET       | `/api/scholarships/{slug}`                                                   | One scholarship with its rules and documents (no login needed)                                 |
+| POST, GET | `/api/students/me/applications`                                              | Apply, or list my applications                                                                 |
+| PATCH     | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                                                    |
+| GET       | `/api/students/me/dashboard`                                                 | Dashboard summary                                                                              |
+| GET       | `/api/students/me/recommendations`                                           | Scholarships that aren't closed, grouped: `eligible`, `maybe`, `almost` (missed by one number) |
 
 Student routes all use `/me`: the student is taken from the token, never from an id in the URL, so no student can reach another's data.
 

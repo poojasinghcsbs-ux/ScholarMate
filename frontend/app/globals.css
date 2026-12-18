@@ -1115,3 +1115,143 @@ a {
     order: -1;
   }
 }
+
+/* Eligibility matches (phase 3) */
+.match-line {
+  font-size: 11px !important;
+  font-weight: 700;
+  border-radius: 6px;
+  padding: 6px 8px;
+  margin: 2px 0 6px !important;
+}
+.match-line.eligible {
+  background: #e4f4e8;
+  color: #1e6b3a !important;
+}
+.match-line.maybe {
+  background: #fff1d6;
+  color: #6b4800 !important;
+}
+.match-line.not_eligible {
+  background: #f4f0ef;
+  color: #6b4c4f !important;
+}
+.status-badge.eligible {
+  background: #1e6b3a;
+  color: #fff;
+}
+.status-badge.maybe {
+  background: #fff1d6;
+  color: #6b4800;
+}
+.status-badge.not_eligible {
+  background: #5d5557;
+  color: #fff;
+}
+.badge-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.check-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.check-list li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 4px 8px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--ink);
+}
+.check-list li > i {
+  font-style: normal;
+  font-weight: 700;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  background: #f1ecea;
+}
+.check-list .met > i {
+  background: #e4f4e8;
+  color: #1e6b3a;
+}
+.check-list .not_met > i {
+  background: #fbe4e1;
+  color: #8c1d18;
+}
+.check-list .unknown > i {
+  background: #fff1d6;
+  color: #6b4800;
+}
+.check-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 2px;
+}
+.match-summary {
+  border-radius: 8px;
+  padding: 11px 13px;
+  margin-bottom: 12px;
+  font-size: 12px;
+}
+.match-summary b {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 2px;
+}
+.match-summary.eligible {
+  background: #e4f4e8;
+  color: #1e6b3a;
+}
+.match-summary.maybe {
+  background: #fff1d6;
+  color: #6b4800;
+}
+.match-summary.not_eligible {
+  background: #fbe4e1;
+  color: #8c1d18;
+}
+.rec-section + .rec-section {
+  margin-top: 8px;
+}
+.rec-section .section-head p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat-card span small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+}
+button.status-badge {
+  border: 0;
+  cursor: pointer;
+  font-family: inherit;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+a.stat-card {
+  text-decoration: none;
+  color: inherit;
+}
+a.stat-card:hover {
+  border-color: var(--wine);
+}
+.dashboard-grid .scholar-grid {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+}

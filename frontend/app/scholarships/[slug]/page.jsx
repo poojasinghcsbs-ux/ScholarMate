@@ -5,7 +5,7 @@ import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import Portal from "../../components/Portal";
 import { apiRequest } from "../../lib/api";
-import { formatDate, label, PROVIDER_TYPES, statusText } from "../../lib/labels";
+import { formatDate, label, MATCH_TEXT, PROVIDER_TYPES, statusText } from "../../lib/labels";
 import { useSession } from "../../lib/session";
 
 const TABS = ["Overview", "Eligibility", "Documents", "How to Apply"];
@@ -56,19 +56,23 @@ function TrackButton({ scholarship }) {
 
 export default function ScholarshipDetails() {
   const { slug } = useParams();
-  const [result, setResult] = useState({ slug: null, data: null, error: "" });
+  const { ready, signedIn } = useSession();
+  // Signed in, the details carry the student's match, so refetch when that changes.
+  const key = `${slug}|${signedIn}`;
+  const [result, setResult] = useState({ key: null, data: null, error: "" });
   const [tab, setTab] = useState(TABS[0]);
-  const loading = result.slug !== slug;
+  const loading = !ready || result.key !== key;
 
   useEffect(() => {
+    if (!ready) return;
     let active = true;
     apiRequest(`/api/scholarships/${encodeURIComponent(slug)}`)
-      .then((data) => active && setResult({ slug, data, error: "" }))
+      .then((data) => active && setResult({ key, data, error: "" }))
       .catch(
         (error) =>
           active &&
           setResult({
-            slug,
+            key,
             data: null,
             error:
               error.status === 404
@@ -79,7 +83,7 @@ export default function ScholarshipDetails() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [key, slug, ready]);
 
   if (loading || !result.data) {
     return (
@@ -106,8 +110,7 @@ export default function ScholarshipDetails() {
 
   const d = result.data;
   const s = d.summary;
-  const mustMeet = d.rules.filter((r) => r.mustMeet);
-  const scored = d.rules.filter((r) => !r.mustMeet);
+  const match = s.match;
 
   const content = {
     Overview: (
@@ -145,24 +148,51 @@ export default function ScholarshipDetails() {
     Eligibility: (
       <>
         <h2>Who can apply</h2>
-        {mustMeet.length ? (
+        {match && (
+          <div className={`match-summary ${match.status.toLowerCase()}`} role="status">
+            <b>{MATCH_TEXT[match.status]}</b>
+            {match.status === "ELIGIBLE" && "Your profile meets every rule below."}
+            {match.status === "MAYBE" && (
+              <>
+                Nothing rules you out so far. <Link href="/profile">Complete your profile</Link> so
+                ScholarMate can check the rest.
+              </>
+            )}
+            {match.status === "NOT_ELIGIBLE" &&
+              `Your profile doesn't meet ${match.total - match.met === 1 ? "one rule" : "some rules"} below.`}
+          </div>
+        )}
+        {match ? (
+          <ul className="check-list">
+            {match.checks.map((c) => (
+              <li key={c.label} className={c.outcome.toLowerCase()}>
+                <i aria-hidden="true">{{ MET: "✓", NOT_MET: "✗", UNKNOWN: "?" }[c.outcome]}</i>
+                <span>
+                  {c.label}
+                  <span className="visually-hidden">
+                    {
+                      { MET: " (met)", NOT_MET: " (not met)", UNKNOWN: " (not in your profile)" }[
+                        c.outcome
+                      ]
+                    }
+                  </span>
+                  {c.hint ? (
+                    <small>{c.hint}</small>
+                  ) : (
+                    c.yourValue && <small>Yours: {c.yourValue}</small>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : d.rules.length ? (
           <ul className="rule-list">
-            {mustMeet.map((r) => (
+            {d.rules.map((r) => (
               <li key={r.label}>{r.label}</li>
             ))}
           </ul>
         ) : (
-          <p>No profile conditions: open to all students who meet the condition below.</p>
-        )}
-        {scored.length > 0 && (
-          <>
-            <h3>Also considered</h3>
-            <ul className="rule-list">
-              {scored.map((r) => (
-                <li key={r.label}>{r.label}</li>
-              ))}
-            </ul>
-          </>
+          <p>No conditions on your course, marks, income or background.</p>
         )}
         {s.onlyFor && (
           <p className="form-alert info">
@@ -171,8 +201,18 @@ export default function ScholarshipDetails() {
           </p>
         )}
         <p className="form-note">
-          Rules as published by the provider. Keep your <Link href="/profile">profile</Link> up to
-          date so ScholarMate can check them for you.
+          {signedIn ? (
+            <>
+              Rules as published by the provider, checked against your{" "}
+              <Link href="/profile">profile</Link>. Keep it up to date.
+            </>
+          ) : (
+            <>
+              Rules as published by the provider.{" "}
+              <Link href={`/login?next=/scholarships/${s.slug}`}>Log in</Link> to check them against
+              your profile.
+            </>
+          )}
         </p>
       </>
     ),
@@ -220,7 +260,18 @@ export default function ScholarshipDetails() {
         <section className="hero-banner">
           <img src="/assets/scholarship-details-banner.jpeg" alt="" />
           <div className="hero-content">
-            <span className={`status-badge ${s.status.toLowerCase()}`}>{statusText(s)}</span>
+            <div className="badge-row">
+              <span className={`status-badge ${s.status.toLowerCase()}`}>{statusText(s)}</span>
+              {match && (
+                <button
+                  type="button"
+                  className={`status-badge ${match.status.toLowerCase()}`}
+                  onClick={() => setTab("Eligibility")}
+                >
+                  {MATCH_TEXT[match.status]} →
+                </button>
+              )}
+            </div>
             <h1 className="details-title">{s.title}</h1>
             <p>
               <b>{s.provider}</b> · {label(PROVIDER_TYPES, s.providerType)}

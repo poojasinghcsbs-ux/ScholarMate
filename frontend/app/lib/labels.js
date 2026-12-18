@@ -57,3 +57,24 @@ export function statusText(s) {
       return `Closed on ${formatDate(s.deadline)}`;
   }
 }
+
+export const MATCH_TEXT = {
+  ELIGIBLE: "You qualify",
+  MAYBE: "Complete your profile to check",
+  NOT_ELIGIBLE: "Not eligible",
+};
+
+/** One line under a card about how the student matches it. */
+export function matchLine(match, { showHint = false } = {}) {
+  const failed = match.checks.filter((c) => c.outcome === "NOT_MET");
+  const unknown = match.checks.filter((c) => c.outcome === "UNKNOWN").length;
+  switch (match.status) {
+    case "ELIGIBLE":
+      return match.toConfirm ? "✓ You qualify · one condition to confirm" : "✓ You qualify";
+    case "MAYBE":
+      return `? ${unknown} detail${unknown === 1 ? "" : "s"} missing from your profile`;
+    default:
+      if (showHint && failed.length === 1) return `✗ ${failed[0].hint}`;
+      return `✗ Needs: ${failed[0].label}${failed.length > 1 ? ` (+${failed.length - 1} more)` : ""}`;
+  }
+}
