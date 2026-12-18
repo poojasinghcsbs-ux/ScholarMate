@@ -34,7 +34,7 @@ public class ScholarshipApplicationService {
         StudentProfile student = studentProfileService.findByEmail(email);
         repository.findByStudentIdAndScholarshipId(student.getId(), request.scholarshipId())
                 .ifPresent(existing -> {
-                    throw new ConflictException("You have already applied for this scholarship.");
+                    throw new ConflictException("This scholarship is already in My Applications.");
                 });
         ScholarshipApplication application = new ScholarshipApplication();
         application.setStudent(student);

@@ -32,7 +32,7 @@ const STEPS = [
     title: "Eligibility Details",
     intro:
       "Most government scholarships depend on category and family income. These details are only used to match you with scholarships.",
-    fields: ["category", "annualFamilyIncome", "hasDisability", "minority"],
+    fields: ["category", "annualFamilyIncome", "bpl", "hasDisability", "minority"],
   },
 ];
 
@@ -50,6 +50,7 @@ const EMPTY = {
   class12Percentage: "",
   category: "",
   annualFamilyIncome: "",
+  bpl: "",
   hasDisability: "",
   minority: "",
 };
@@ -82,6 +83,7 @@ function toRequest(form) {
     class12Percentage: number(form.class12Percentage),
     category: form.category || null,
     annualFamilyIncome: number(form.annualFamilyIncome),
+    bpl: yesNo(form.bpl),
     hasDisability: yesNo(form.hasDisability),
     minority: yesNo(form.minority),
   };
@@ -113,7 +115,7 @@ function ProfileForm() {
   const params = useSearchParams();
   const { ready, signedIn } = useSession();
   const [form, setForm] = useState(EMPTY);
-  const [progress, setProgress] = useState({ completed: 0, total: 12 });
+  const [progress, setProgress] = useState({ completed: 0, total: 13 });
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
@@ -315,6 +317,7 @@ function ProfileForm() {
           rupees(form.annualFamilyIncome) ||
           "Total yearly income of your family, as on your income certificate.",
       })}
+      {select("bpl", "Family has a BPL (Below Poverty Line) card", yesNo)}
       {select("hasDisability", "Person with disability (40% or more)", yesNo)}
       {select("minority", "From a notified minority community", yesNo, {
         hint: "Muslim, Christian, Sikh, Buddhist, Jain or Parsi.",

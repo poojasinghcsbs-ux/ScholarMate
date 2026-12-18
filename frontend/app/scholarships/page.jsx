@@ -1,135 +1,208 @@
 "use client";
 
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Portal from "../components/Portal";
-import ScholarCard from "../components/ScholarCard";
-import { useEffect, useMemo, useState } from "react";
+import ScholarshipCard from "../components/ScholarshipCard";
 import { apiRequest } from "../lib/api";
+import { INDIAN_STATES, UNION_TERRITORIES } from "../lib/indianStates";
+import { CATEGORIES, EDUCATION_LEVELS, PROVIDER_TYPES, SORTS } from "../lib/labels";
 
-function mapScholarship(item) {
-  return {
-    id: item.id,
-    title: item.title,
-    provider: item.provider,
-    logo: "/assets/logo-india.svg",
-    amount: item.amount
-      ? `₹${Number(item.amount).toLocaleString("en-IN")}`
-      : "Amount not specified",
-    deadline: item.deadline || "Not specified",
-    level: item.educationLevel || "All levels",
-    type: item.category || "Scholarship",
-    field: item.category || "General",
-    description: item.description || "Scholarship details are available from the provider.",
+const FILTERS = ["q", "level", "category", "state", "providerType", "openOnly", "sort"];
+
+function Filter({ label, value, onChange, options, any }) {
+  return (
+    <label>
+      {label}
+      <select value={value} onChange={(e) => onChange(e.target.value)}>
+        {any && <option value="">{any}</option>}
+        {options.map(([code, text]) => (
+          <option value={code} key={code}>
+            {text}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function ScholarshipList() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const query = params.toString();
+  const [text, setText] = useState(params.get("q") ?? "");
+  // True only between a keystroke and the search it triggers, so Back/Forward never re-applies old text.
+  const typed = useRef(false);
+  const [result, setResult] = useState({ query: null, items: [], error: "" });
+  const loading = result.query !== query;
+
+  const setFilter = (name, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(name, value);
+    else next.delete(name);
+    router.replace(next.size ? `${pathname}?${next}` : pathname, { scroll: false });
   };
+
+  // Search as the student types, a moment after they stop.
+  useEffect(() => {
+    if (!typed.current || text.trim() === (params.get("q") ?? "")) return;
+    const timer = setTimeout(() => {
+      typed.current = false;
+      setFilter("q", text.trim());
+    }, 350);
+    return () => clearTimeout(timer);
+  });
+
+  useEffect(() => {
+    let active = true;
+    const api = new URLSearchParams();
+    for (const name of FILTERS) if (params.get(name)) api.set(name, params.get(name));
+    apiRequest(`/api/scholarships${api.size ? `?${api}` : ""}`)
+      .then((items) => active && setResult({ query, items, error: "" }))
+      .catch((error) => active && setResult({ query, items: [], error: error.message }));
+    return () => {
+      active = false;
+    };
+  }, [query, params]);
+
+  const filtered = FILTERS.some((name) => name !== "sort" && params.get(name));
+
+  return (
+    <>
+      <section className="hero-banner">
+        <img src="/assets/explore-banner.jpeg" alt="" />
+        <div className="hero-content">
+          <h1>Explore Scholarships</h1>
+          <p>
+            Central, state and private scholarships for 2026-27, each checked against its official
+            source.
+          </p>
+          <form
+            className="landing-search"
+            role="search"
+            onSubmit={(e) => {
+              e.preventDefault();
+              typed.current = false;
+              setFilter("q", text.trim());
+            }}
+          >
+            <span aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              aria-label="Search scholarships"
+              value={text}
+              onChange={(e) => {
+                typed.current = true;
+                setText(e.target.value);
+              }}
+              placeholder="Search by name, provider or keyword, e.g. AICTE, girls, PhD"
+            />
+            <button type="submit">Search</button>
+          </form>
+        </div>
+      </section>
+      {result.error && (
+        <p className="form-alert" role="alert">
+          {result.error}
+        </p>
+      )}
+      <div className="filters-layout">
+        <section aria-busy={loading}>
+          <div className="section-head">
+            <h2 aria-live="polite">
+              {loading
+                ? "Loading scholarships…"
+                : `${result.items.length} scholarship${result.items.length === 1 ? "" : "s"}`}
+            </h2>
+          </div>
+          {!loading && result.items.length > 0 && (
+            <div className="scholar-grid">
+              {result.items.map((s) => (
+                <ScholarshipCard scholarship={s} key={s.id} />
+              ))}
+            </div>
+          )}
+          {!loading && !result.items.length && !result.error && (
+            <div className="empty">
+              <h2>No scholarships match</h2>
+              <p>Try a shorter search or remove a filter.</p>
+            </div>
+          )}
+        </section>
+        <aside className="filter-card panel" aria-label="Filters">
+          <h3>⌕ Filter Scholarships</h3>
+          <Filter
+            label="Sort by"
+            value={params.get("sort") ?? "DEADLINE"}
+            onChange={(v) => setFilter("sort", v === "DEADLINE" ? "" : v)}
+            options={SORTS}
+          />
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={params.get("openOnly") === "true"}
+              onChange={(e) => setFilter("openOnly", e.target.checked ? "true" : "")}
+            />
+            Open for applications now
+          </label>
+          <Filter
+            label="Studying"
+            value={params.get("level") ?? ""}
+            onChange={(v) => setFilter("level", v)}
+            options={EDUCATION_LEVELS}
+            any="Any level"
+          />
+          <Filter
+            label="Category"
+            value={params.get("category") ?? ""}
+            onChange={(v) => setFilter("category", v)}
+            options={CATEGORIES}
+            any="Any category"
+          />
+          <Filter
+            label="Domicile state"
+            value={params.get("state") ?? ""}
+            onChange={(v) => setFilter("state", v)}
+            options={[...INDIAN_STATES, ...UNION_TERRITORIES].sort().map((s) => [s, s])}
+            any="Any state"
+          />
+          <Filter
+            label="Offered by"
+            value={params.get("providerType") ?? ""}
+            onChange={(v) => setFilter("providerType", v)}
+            options={PROVIDER_TYPES}
+            any="Anyone"
+          />
+          <p className="form-note">
+            Level, category and state show scholarships open to that group, including those open to
+            everyone.
+          </p>
+          {filtered && (
+            <button
+              type="button"
+              className="secondary"
+              onClick={() => {
+                setText("");
+                router.replace(pathname, { scroll: false });
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </aside>
+      </div>
+    </>
+  );
 }
 
 export default function Scholarships() {
-  const [query, setQuery] = useState("");
-  const [type, setType] = useState("");
-  const [level, setLevel] = useState("");
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  useEffect(() => {
-    apiRequest("/api/scholarships")
-      .then((data) => setItems((data || []).map(mapScholarship)))
-      .catch((fetchError) => setError(fetchError.message))
-      .finally(() => setLoading(false));
-  }, []);
-
-  const shown = useMemo(
-    () =>
-      items.filter(
-        (s) =>
-          `${s.title} ${s.provider} ${s.type} ${s.field}`
-            .toLowerCase()
-            .includes(query.toLowerCase()) &&
-          (!type || s.type === type) &&
-          (!level || s.level === level),
-      ),
-    [items, query, type, level],
-  );
-
   return (
     <Portal active="Find Scholarships">
       <div className="page">
-        <section className="hero-banner">
-          <img src="/assets/explore-banner.jpeg" alt="Explore scholarships" />
-          <div className="hero-content">
-            <h1>Explore Scholarships</h1>
-            <p>
-              Discover opportunities that match your dreams. Search, filter and find the best
-              scholarships for your future.
-            </p>
-            <div className="landing-search">
-              <span>⌕</span>
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search by scholarship, provider or keyword..."
-              />
-              <button type="button" onClick={() => setQuery(query)}>
-                Search
-              </button>
-            </div>
-          </div>
-        </section>
-        {error && (
-          <p className="form-note" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="filters-layout">
-          <section>
-            <div className="section-head">
-              <h2>
-                {loading ? "Loading scholarships..." : `Showing ${shown.length} scholarships`}
-              </h2>
-            </div>
-            {loading ? (
-              <p className="subcopy">Loading...</p>
-            ) : (
-              <div className="scholar-grid">
-                {shown.map((s) => (
-                  <ScholarCard scholarship={s} key={s.id} />
-                ))}
-              </div>
-            )}{" "}
-            {!loading && !shown.length && !error && (
-              <div className="empty">No scholarships found. Try resetting a filter.</div>
-            )}
-          </section>
-          <aside className="filter-card panel">
-            <h3>⌕ Filter Scholarships</h3>
-            <label>
-              Education Level
-              <select value={level} onChange={(e) => setLevel(e.target.value)}>
-                <option value="">All education levels</option>
-                <option>Undergraduate</option>
-                <option>Postgraduate</option>
-              </select>
-            </label>
-            <label>
-              Scholarship Type
-              <select value={type} onChange={(e) => setType(e.target.value)}>
-                <option value="">All scholarship types</option>
-                <option>Merit-based</option>
-                <option>Need-based</option>
-                <option>Government</option>
-              </select>
-            </label>
-            <button
-              className="primary"
-              onClick={() => {
-                setType("");
-                setLevel("");
-                setQuery("");
-              }}
-            >
-              Reset Filters
-            </button>
-          </aside>
-        </div>
+        <Suspense fallback={<p className="subcopy">Loading scholarships…</p>}>
+          <ScholarshipList />
+        </Suspense>
       </div>
     </Portal>
   );

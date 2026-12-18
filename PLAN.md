@@ -116,18 +116,15 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Pages: Login, Signup (live password rules, show/hide, field errors), Profile in three steps with saved progress. Expired sessions return to login and then to the page the student was on.
 - [x] Tests: 40 backend tests (unit and integration).
 
-### Phase 2: scholarship data
+### Phase 2: scholarship data (done, branch `feature/foundation`)
 
-- `scholarship_rules` table: field, operator (`GTE`, `LTE`, `EQ`, `IN`, `NOT_IN`, `BOOL`), value, label, must-meet, weight.
-- Scholarship fields:
-  - opening date; deadline, which may be empty for "not announced";
-  - amount text and an amount value;
-  - required documents;
-  - official source link;
-  - "Only for" note;
-  - renewable flag and renewal conditions.
-- Seed the 61 verified scholarships through a Flyway data migration.
-- Search and filters: level, category, state, provider type, open only, "only ones I qualify for"; sort by best match, deadline or amount.
+- [x] `scholarship_rules` table: field, operator (`GTE`, `LTE`, `EQ`, `IN`, `NOT_IN`, `BOOL`), values (JSON array), label, must-meet, weight.
+- [x] Scholarship fields: slug, provider type, opening date, deadline (empty for "not announced"), amount text and yearly amount value, required documents, apply link, official source link, "Only for" note, renewable flag and renewal notes.
+- [x] The 61 verified scholarships seeded by Flyway migration `V3` (199 rules, 333 documents). A test checks every rule against the profile's value lists. Checked on MySQL 8.4.
+- [x] Profile gets a BPL card field, used by one scheme's rules.
+- [x] Public search API: text, level, category, state, provider type, open now; sort by closing date, amount or name. Status (open, upcoming, not announced, closed) uses the date in India.
+- [x] Pages: scholarship list (filters kept in the page address) and details (overview, eligibility, documents, how to apply, official source, track in My Applications).
+- [ ] Moved to phase 3, because they need the eligibility engine: "only ones I qualify for" and sorting by best match.
 
 ### Phase 3: eligibility engine and recommendations
 

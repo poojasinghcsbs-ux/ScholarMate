@@ -45,7 +45,7 @@ class StudentProfileIntegrationTest {
                 .andExpect(jsonPath("$.email").value("neha@example.com"))
                 .andExpect(jsonPath("$.category").doesNotExist())
                 .andExpect(jsonPath("$.completedFields").value(0))
-                .andExpect(jsonPath("$.totalFields").value(12));
+                .andExpect(jsonPath("$.totalFields").value(13));
     }
 
     @Test
@@ -62,7 +62,7 @@ class StudentProfileIntegrationTest {
                 .andExpect(jsonPath("$.educationLevel").value("UNDERGRADUATE"))
                 .andExpect(jsonPath("$.cgpa").value(8.45))
                 .andExpect(jsonPath("$.annualFamilyIncome").value(240000))
-                .andExpect(jsonPath("$.completedFields").value(12));
+                .andExpect(jsonPath("$.completedFields").value(13));
 
         mvc.perform(get("/api/auth/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
                 .andExpect(jsonPath("$.fullName").value("Arjun K Nair"));
@@ -142,6 +142,7 @@ class StudentProfileIntegrationTest {
         body.put("cgpa", 8.45);
         body.put("class10Percentage", 92.4);
         body.put("class12Percentage", 88);
+        body.put("bpl", false);
         body.put("annualFamilyIncome", 240000);
         return body;
     }

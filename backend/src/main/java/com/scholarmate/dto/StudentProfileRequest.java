@@ -52,6 +52,8 @@ public record StudentProfileRequest(
         @Digits(integer = 3, fraction = 2, message = "Percentage can have at most 2 decimal places")
         BigDecimal class12Percentage,
 
+        Boolean bpl,
+
         @PositiveOrZero(message = "Income cannot be negative")
         @Max(value = 1_000_000_000L, message = "Enter the yearly income in rupees")
         Long annualFamilyIncome

@@ -42,6 +42,7 @@ public class StudentProfileService {
         profile.setCgpa(request.cgpa());
         profile.setClass10Percentage(request.class10Percentage());
         profile.setClass12Percentage(request.class12Percentage());
+        profile.setBpl(request.bpl());
         profile.setAnnualFamilyIncome(request.annualFamilyIncome());
         return StudentProfileResponse.from(repository.saveAndFlush(profile));
     }

@@ -25,6 +25,7 @@ public record StudentProfileResponse(
         BigDecimal cgpa,
         BigDecimal class10Percentage,
         BigDecimal class12Percentage,
+        Boolean bpl,
         Long annualFamilyIncome,
         int completedFields,
         int totalFields,
@@ -35,7 +36,7 @@ public record StudentProfileResponse(
         Object[] used = {
                 p.getGender(), p.getCategory(), p.getDomicileState(), p.getHasDisability(), p.getMinority(),
                 p.getEducationLevel(), p.getCourse(), p.getInstitution(), p.getYearOfStudy(),
-                p.getClass10Percentage(), p.getClass12Percentage(), p.getAnnualFamilyIncome()
+                p.getClass10Percentage(), p.getClass12Percentage(), p.getBpl(), p.getAnnualFamilyIncome()
         };
         int completed = (int) Stream.of(used)
                 .filter(v -> v != null && !(v instanceof String s && s.isBlank()))
@@ -46,7 +47,7 @@ public record StudentProfileResponse(
                 p.getHasDisability(), p.getMinority(),
                 name(p.getEducationLevel()), p.getCourse(), p.getInstitution(), p.getYearOfStudy(),
                 p.getCgpa(), p.getClass10Percentage(), p.getClass12Percentage(),
-                p.getAnnualFamilyIncome(), completed, used.length, p.getUpdatedAt());
+                p.getBpl(), p.getAnnualFamilyIncome(), completed, used.length, p.getUpdatedAt());
     }
 
     private static String name(Enum<?> value) {

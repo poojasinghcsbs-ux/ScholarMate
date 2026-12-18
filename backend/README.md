@@ -39,6 +39,7 @@ This starts the same API on an in-memory database (H2) with a development-only J
 Tables are created and changed only by the SQL files in `src/main/resources/db/migration` (`V1__initial_schema.sql`, then `V2__...`, and so on). Flyway runs new files at startup and records them in `flyway_schema_history`. Hibernate only checks that the entities match the tables, and the API stops at startup if they don't.
 
 - To change a table, add a new migration file. Never edit one that is already on `main`.
+- `V1` creates the tables, `V2` adds scholarship rules and documents, `V3` loads the 61 verified scholarships (2026-27), each with the official source it was checked against.
 - **If you ran the API before Phase 1**, your local database was made by Hibernate and Flyway will refuse it. Drop it once, and it is recreated on the next start: `DROP DATABASE scholarmate;`
 
 ## Accounts and roles
@@ -84,19 +85,21 @@ src/main/resources/db/migration/   Flyway SQL migrations
 
 ## Endpoints
 
-Every endpoint except signup and login needs an `Authorization: Bearer <token>` header.
+Every endpoint except signup, login and the scholarship list and details needs an `Authorization: Bearer <token>` header.
 
-| Method    | Path                                                                  | Purpose                                      |
-| --------- | --------------------------------------------------------------------- | -------------------------------------------- |
-| POST      | `/api/auth/signup`                                                    | Create a student account                     |
-| POST      | `/api/auth/login`                                                     | Log in and receive a token                   |
-| GET       | `/api/auth/me`                                                        | The logged-in user                           |
-| GET, PUT  | `/api/students/me/profile`                                            | Read or save the logged-in student's profile |
-| GET       | `/api/scholarships?query=&educationLevel=&category=&maxFamilyIncome=` | Search scholarships                          |
-| GET       | `/api/scholarships/{id}`                                              | One scholarship                              |
-| POST, GET | `/api/students/me/applications`                                       | Apply, or list my applications               |
-| PATCH     | `/api/applications/{id}/status`                                       | Change an application's status (admin only)  |
-| GET       | `/api/students/me/dashboard`                                          | Dashboard summary                            |
+Scholarship filters: `level` (`CLASS_11_12`, `DIPLOMA`, `UNDERGRADUATE`, `POSTGRADUATE`, `DOCTORATE`), `category` (`GENERAL`, `EWS`, `OBC`, `SC`, `ST`), `state` (state or UT name), `providerType` (`CENTRAL_GOVT`, `STATE_GOVT`, `PRIVATE`), `openOnly=true`, `sort` (`DEADLINE`, `AMOUNT`, `TITLE`). A scholarship with no rule on level, category or state is open to all, so it matches any value of that filter.
+
+| Method    | Path                                                                         | Purpose                                                        |
+| --------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| POST      | `/api/auth/signup`                                                           | Create a student account                                       |
+| POST      | `/api/auth/login`                                                            | Log in and receive a token                                     |
+| GET       | `/api/auth/me`                                                               | The logged-in user                                             |
+| GET, PUT  | `/api/students/me/profile`                                                   | Read or save the logged-in student's profile                   |
+| GET       | `/api/scholarships?q=&level=&category=&state=&providerType=&openOnly=&sort=` | Search scholarships (no login needed)                          |
+| GET       | `/api/scholarships/{slug}`                                                   | One scholarship with its rules and documents (no login needed) |
+| POST, GET | `/api/students/me/applications`                                              | Apply, or list my applications                                 |
+| PATCH     | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                    |
+| GET       | `/api/students/me/dashboard`                                                 | Dashboard summary                                              |
 
 Student routes all use `/me`: the student is taken from the token, never from an id in the URL, so no student can reach another's data.
 

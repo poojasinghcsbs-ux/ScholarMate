@@ -41,4 +41,4 @@ app/lib/          API client, login session and helpers
 public/assets/    images
 ```
 
-The scholarship list in `app/lib/scholarships.js` is placeholder data. It is replaced by the API and the verified scholarship list in Phase 2 of `PLAN.md`.
+Find Scholarships and the scholarship details page load the 61 verified scholarships from the API. The dashboard and recommendations pages still use the placeholder list in `app/lib/scholarships.js` and the old `ScholarCard`; they move to the API with the eligibility engine in phase 3 of `PLAN.md`.

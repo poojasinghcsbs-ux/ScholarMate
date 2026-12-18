@@ -1010,3 +1010,108 @@ a {
     margin-left: 0;
   }
 }
+
+/* Scholarship list and details (phase 2) */
+.provider-type {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.status-badge {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 3px 9px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #f1ecea;
+  color: #5d5557;
+}
+.status-badge.open {
+  background: #e4f4e8;
+  color: #1e6b3a;
+}
+.status-badge.upcoming {
+  background: #fff1d6;
+  color: #7a5200;
+}
+.status-badge.closed {
+  background: #fbe4e1;
+  color: #8c1d18;
+}
+.scholar-card h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.scholar-card h3 a:hover {
+  color: var(--wine);
+}
+.amount-line {
+  color: var(--ink) !important;
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.only-for {
+  font-size: 10px !important;
+  background: var(--pink);
+  border-radius: 6px;
+  padding: 6px 8px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.check-row {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.check-row input {
+  accent-color: var(--wine);
+  width: 16px;
+  height: 16px;
+}
+.filter-card .secondary {
+  width: 100%;
+}
+.details-title {
+  font-size: 30px !important;
+  margin-top: 10px !important;
+}
+.rule-list {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--ink);
+}
+.detail-content h3 {
+  font: 700 15px "Playfair Display";
+  margin: 16px 0 6px;
+}
+.block {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-decoration: none;
+  box-sizing: border-box;
+  margin-bottom: 9px;
+}
+.primary.muted {
+  opacity: 0.7;
+}
+.notice a {
+  color: var(--wine);
+  font-weight: 700;
+}
+@media (max-width: 1050px) {
+  /* Stacked layout: filters above the results, not after dozens of cards. */
+  .filters-layout .filter-card {
+    order: -1;
+  }
+}

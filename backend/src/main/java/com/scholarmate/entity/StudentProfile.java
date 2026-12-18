@@ -80,6 +80,10 @@ public class StudentProfile {
     private BigDecimal class12Percentage;
 
     // Financial
+    /** Holds a Below Poverty Line (BPL) card. */
+    @Column(name = "is_bpl")
+    private Boolean bpl;
+
     /** Whole rupees per year, all sources, as on the income certificate. */
     @Column(name = "annual_family_income")
     private Long annualFamilyIncome;
@@ -136,5 +140,7 @@ public class StudentProfile {
     public void setClass12Percentage(BigDecimal class12Percentage) { this.class12Percentage = class12Percentage; }
     public Long getAnnualFamilyIncome() { return annualFamilyIncome; }
     public void setAnnualFamilyIncome(Long annualFamilyIncome) { this.annualFamilyIncome = annualFamilyIncome; }
+    public Boolean getBpl() { return bpl; }
+    public void setBpl(Boolean bpl) { this.bpl = bpl; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
 }

@@ -2,7 +2,13 @@ package com.scholarmate.repository;
 
 import com.scholarmate.entity.Scholarship;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
-public interface ScholarshipRepository extends JpaRepository<Scholarship, Long>, JpaSpecificationExecutor<Scholarship> {
+import java.util.List;
+import java.util.Optional;
+
+public interface ScholarshipRepository extends JpaRepository<Scholarship, Long> {
+
+    List<Scholarship> findByActiveTrue();
+
+    Optional<Scholarship> findBySlugAndActiveTrue(String slug);
 }
