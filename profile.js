@@ -1,8 +1,82 @@
+const AUTH_KEY_TOKEN = 'scholarMateToken';
+const AUTH_KEY_PROFILE = 'scholarMateProfile';
+const AUTH_KEY_SESSION = 'scholarMateSession';
+const AUTH_KEY_TAB = 'scholarMateActiveTab';
+const AUTH_ME_URL = 'http://localhost:8080/api/auth/me';
+
+const clearAuthAndRedirect = () => {
+  localStorage.removeItem(AUTH_KEY_TOKEN);
+  localStorage.removeItem(AUTH_KEY_SESSION);
+  localStorage.removeItem(AUTH_KEY_PROFILE);
+  localStorage.removeItem(AUTH_KEY_TAB);
+  window.location.replace('index.html');
+};
+
+const authToken = localStorage.getItem(AUTH_KEY_TOKEN);
+if (!authToken) {
+  clearAuthAndRedirect();
+}
+
 const defaultAvatar='data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160"%3E%3Crect width="160" height="160" fill="%23c6c8d4"/%3E%3Ccircle cx="80" cy="57" r="27" fill="white"/%3E%3Cpath d="M25 143c6-37 30-55 55-55s49 18 55 55" fill="white"/%3E%3C/svg%3E';
 const ids=['fullName','gender','email','location','phone','state','dob','city']; const saved=JSON.parse(localStorage.getItem('scholarMateProfile')||'{}');
 ids.forEach(id=>{if(saved[id]!==undefined)document.getElementById(id).value=saved[id]});
 const setName=()=>{const name=document.getElementById('fullName').value||'Student User';document.getElementById('heroName').childNodes[0].nodeValue=name+' ';document.getElementById('topName').textContent=name;document.getElementById('heroLocation').textContent=document.getElementById('location').value||'Indore, Madhya Pradesh'};
 const photo=saved.photo||defaultAvatar;document.getElementById('avatar').src=photo;document.getElementById('topAvatar').src=photo;setName();
+
+const verifyProfileAuth = async () => {
+  if (!authToken) return;
+  try {
+    const res = await fetch(AUTH_ME_URL, {
+      method: 'GET',
+      headers: {
+        'Authorization': `Bearer ${authToken}`
+      }
+    });
+
+    if (res.status === 401 || res.status === 403) {
+      clearAuthAndRedirect();
+      return;
+    }
+
+    if (res.ok) {
+      const user = await res.json();
+      if (user) {
+        if (user.fullName) {
+          saved.fullName = user.fullName;
+          const fn = document.getElementById('fullName');
+          if (fn) fn.value = user.fullName;
+        }
+        if (user.email) {
+          saved.email = user.email;
+          const em = document.getElementById('email');
+          if (em) em.value = user.email;
+        }
+        setName();
+        if (typeof updateCompletion === 'function') updateCompletion();
+        localStorage.setItem(AUTH_KEY_PROFILE, JSON.stringify(saved));
+      }
+    }
+  } catch (err) {
+    console.warn('Unable to verify profile with backend:', err);
+    const toast = document.getElementById('toast');
+    if (toast) {
+      toast.textContent = 'Backend server is offline. Unable to verify profile authentication.';
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 4000);
+    }
+  }
+};
+verifyProfileAuth();
+
+document.querySelectorAll('[data-logout]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    localStorage.removeItem(AUTH_KEY_TOKEN);
+    localStorage.removeItem(AUTH_KEY_SESSION);
+    localStorage.removeItem(AUTH_KEY_PROFILE);
+    localStorage.removeItem(AUTH_KEY_TAB);
+  });
+});
+
 document.getElementById('photoInput').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{document.getElementById('avatar').src=reader.result;document.getElementById('topAvatar').src=reader.result;saved.photo=reader.result;localStorage.setItem('scholarMateProfile',JSON.stringify(saved))};reader.readAsDataURL(file)});
 document.getElementById('profileForm').addEventListener('submit',e=>{e.preventDefault();const active=document.querySelector('.tabs .selected').textContent;if(active==='Personal Information'){ids.forEach(id=>saved[id]=document.getElementById(id).value);setName()}else{document.querySelectorAll('[data-profile-field]').forEach(field=>{saved[field.dataset.profileField]=field.type==='file'?(field.files[0]?.name||saved[field.dataset.profileField]||''):field.type==='checkbox'?field.checked:field.value})}localStorage.setItem('scholarMateProfile',JSON.stringify(saved));const t=document.getElementById('toast');t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2500)});
 
