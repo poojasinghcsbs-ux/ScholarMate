@@ -33,7 +33,7 @@ public class JwtAuthenticationEntryPoint implements AuthenticationEntryPoint {
         ErrorResponse errorResponse = new ErrorResponse(
                 HttpStatus.UNAUTHORIZED.value(),
                 "Unauthorized",
-                "Full authentication is required to access this resource: missing or invalid JWT."
+                "Please log in to continue."
         );
 
         response.getWriter().write(objectMapper.writeValueAsString(errorResponse));

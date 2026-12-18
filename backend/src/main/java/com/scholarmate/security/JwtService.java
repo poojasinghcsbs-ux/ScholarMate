@@ -59,6 +59,11 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
+    /** How long a new token stays valid, in milliseconds. */
+    public long getExpirationMs() {
+        return jwtExpiration;
+    }
+
     public String generateToken(UserDetails userDetails) {
         return generateToken(userDetails.getUsername());
     }

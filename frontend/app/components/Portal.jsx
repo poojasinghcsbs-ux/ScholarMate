@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { clearAuth, getAuthToken } from "../lib/api";
+import { useMemo } from "react";
+import { clearSession, useSession } from "../lib/session";
 const links = [
   ["⌂", "Dashboard", "/dashboard"],
   ["⌕", "Find Scholarships", "/scholarships"],
@@ -15,21 +15,22 @@ const links = [
 ];
 const fallback =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23dedde0'/%3E%3Ccircle cx='50' cy='38' r='18' fill='white'/%3E%3Cpath d='M15 92c5-25 20-37 35-37s30 12 35 37' fill='white'/%3E%3C/svg%3E";
+/**
+ * The signed-in student for pages not yet moved to useSession(): the profile copy saved by the
+ * Profile page, with the account name as a fallback.
+ */
 export function useStudent() {
-  const [ready, setReady] = useState(false);
-  const [student, setStudent] = useState({});
-  const [signedIn, setSignedIn] = useState(false);
-  useEffect(() => {
-    setStudent(JSON.parse(localStorage.getItem("scholarMateProfile") || "{}"));
-    setSignedIn(Boolean(getAuthToken() && localStorage.getItem("scholarMateSession")));
-    setReady(true);
-  }, []);
+  const { ready, signedIn, user, profile } = useSession();
+  const student = useMemo(
+    () => (signedIn ? { fullName: user.fullName, email: user.email, ...profile } : {}),
+    [signedIn, user, profile],
+  );
   return { ready, student, signedIn };
 }
 export default function Portal({ children, active = "Dashboard" }) {
   const { ready, student, signedIn } = useStudent();
   const logout = () => {
-    clearAuth();
+    clearSession();
     window.location.href = "/login";
   };
   return (

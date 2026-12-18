@@ -790,6 +790,119 @@ a {
   border-radius: 7px;
   z-index: 30;
 }
+/* Forms: errors, hints, password box (login, signup, profile) */
+.field label {
+  font-weight: 600;
+}
+.field input[readonly] {
+  background: #f8f3f1;
+  color: var(--muted);
+}
+.field.has-error input,
+.field.has-error select {
+  border-color: #b3261e;
+}
+.field-hint {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.field-error {
+  color: #b3261e;
+  font-size: 11px;
+  font-weight: 600;
+}
+.password-input {
+  position: relative;
+}
+.password-input input {
+  width: 100%;
+  padding-right: 64px;
+}
+.password-input button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  border: 0;
+  background: none;
+  color: var(--wine);
+  font: 700 11px "DM Sans";
+  padding: 6px 8px;
+  cursor: pointer;
+}
+.password-rules {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.password-rules li.met {
+  color: #1e6b3a;
+}
+.form-alert {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: #fdecea;
+  border: 1px solid #f3c4bf;
+  color: #8c1d18;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.form-alert.info {
+  background: var(--pink);
+  border-color: var(--line);
+  color: var(--ink);
+}
+.form-alert a {
+  color: inherit;
+  font-weight: 700;
+}
+.auth-back {
+  color: var(--muted);
+  font-size: 12px;
+  text-decoration: none;
+}
+.auth-form .auth-submit {
+  width: 100%;
+  margin-top: 18px;
+  padding: 13px;
+}
+.primary:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+.secondary {
+  border: 1px solid #e4d6d1;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--ink);
+  padding: 11px 18px;
+  font: 700 12px "DM Sans";
+  cursor: pointer;
+}
+.profile-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+.save-note {
+  color: #1e6b3a;
+  font-size: 12px;
+  font-weight: 600;
+}
+.page > .form-alert {
+  margin: 0 0 14px;
+}
+:is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
 @media (max-width: 1050px) {
   .portal-sidebar {
     width: 210px;

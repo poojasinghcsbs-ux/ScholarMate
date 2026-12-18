@@ -2,6 +2,7 @@ package com.scholarmate.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public class SignupRequest {
@@ -13,12 +14,14 @@ public class SignupRequest {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Email must be a valid email address")
-    @Size(max = 150)
+    @Size(max = 150, message = "Email must be 150 characters or fewer")
     private String email;
 
     @NotBlank(message = "Password is required")
     @Size(min = 8, max = 100,
-          message = "Password must be at least 8 characters long")
+          message = "Password must be 8 to 100 characters long")
+    @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*\\d).*$",
+             message = "Password must contain at least one letter and one number")
     private String password;
 
     public SignupRequest() {

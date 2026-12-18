@@ -46,19 +46,19 @@ The prototype is the reference for behaviour. This repository is the codebase we
 
 ## 2. Problems to fix in this repository
 
-| Area | Problem | Fix |
-| --- | --- | --- |
-| Security | `application.yml` ships a default JWT secret, a well-known example key. Anyone can sign tokens if it is not overridden. | Remove the default and refuse to start without `JWT_SECRET`. |
-| Security | No limit on login attempts. | Add a per-account and per-IP limit with a temporary lockout. |
-| Data | Scholarship eligibility is free text plus one income field, so nothing can be checked automatically. | Store structured eligibility rules (section 4, phase 2). |
-| Data | The frontend shows six hard-coded scholarships with 2025 deadlines, some amounts not matching the official schemes, and company logos we have no permission to use. | Load the 61 verified scholarships from the API and drop the logos. |
-| Matching | "AI match" is a fixed formula (55 plus bonuses, capped at 96). It can call a student a 90% match for a scheme they cannot apply to. | Replace it with the rule engine. Show real reasons, not a percentage alone. |
-| Schema | `ddl-auto: update` changes tables silently. User and profile are linked only by email. | Use Flyway migrations. Give `student_profiles` a `user_id` foreign key. |
-| Workflow | Application status has only PENDING, SUBMITTED, APPROVED, REJECTED. | Use SAVED, APPLIED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED, WITHDRAWN, with rules for who may move each step. |
-| Repository | About 40 prototype files sit in the root next to the real app, including duplicates (`login.css`, `loginn.css`, `login-reference.css`). | Move the app to `frontend/`. Delete the prototypes (they stay in git history). |
-| Frontend | The greeting always says "Good Evening". Several pages are 3-line placeholders. | Time-based greeting. Build out every page in phase 7. |
-| Docs | The README lists Python ML, Docker, PostgreSQL and cloud deployment, none of which exist. | Rewrite it to describe what is actually built. |
-| Quality | No CI, so nothing checks a pull request before it is merged. | Add GitHub Actions in phase 8. |
+| Area       | Problem                                                                                                                                                             | Fix                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Security   | `application.yml` ships a default JWT secret, a well-known example key. Anyone can sign tokens if it is not overridden.                                             | Remove the default and refuse to start without `JWT_SECRET`.                                                       |
+| Security   | No limit on login attempts.                                                                                                                                         | Add a per-account and per-IP limit with a temporary lockout.                                                       |
+| Data       | Scholarship eligibility is free text plus one income field, so nothing can be checked automatically.                                                                | Store structured eligibility rules (section 4, phase 2).                                                           |
+| Data       | The frontend shows six hard-coded scholarships with 2025 deadlines, some amounts not matching the official schemes, and company logos we have no permission to use. | Load the 61 verified scholarships from the API and drop the logos.                                                 |
+| Matching   | "AI match" is a fixed formula (55 plus bonuses, capped at 96). It can call a student a 90% match for a scheme they cannot apply to.                                 | Replace it with the rule engine. Show real reasons, not a percentage alone.                                        |
+| Schema     | `ddl-auto: update` changes tables silently. User and profile are linked only by email.                                                                              | Use Flyway migrations. Give `student_profiles` a `user_id` foreign key.                                            |
+| Workflow   | Application status has only PENDING, SUBMITTED, APPROVED, REJECTED.                                                                                                 | Use SAVED, APPLIED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED, WITHDRAWN, with rules for who may move each step. |
+| Repository | About 40 prototype files sit in the root next to the real app, including duplicates (`login.css`, `loginn.css`, `login-reference.css`).                             | Move the app to `frontend/`. Delete the prototypes (they stay in git history).                                     |
+| Frontend   | The greeting always says "Good Evening". Several pages are 3-line placeholders.                                                                                     | Time-based greeting. Build out every page in phase 7.                                                              |
+| Docs       | The README lists Python ML, Docker, PostgreSQL and cloud deployment, none of which exist.                                                                           | Rewrite it to describe what is actually built.                                                                     |
+| Quality    | No CI, so nothing checks a pull request before it is merged.                                                                                                        | Add GitHub Actions in phase 8.                                                                                     |
 
 ## 3. Architecture we are keeping
 
@@ -75,9 +75,21 @@ The prototype's logic is ported to Java, not copied in. Its JavaScript is the sp
 
 ## 4. Phases
 
-Each phase ends with working code merged to `main`, tests passing, and this file updated.
+Each phase is built on its own branch (`feature/phase-N-...`), merged to `main` through a pull request once its tests pass, and this file is updated.
 
-### Phase 0: clean-up and ground rules (done locally, not yet pushed)
+Frontend pages are rebuilt together with the backend phase that feeds them, so every phase ends with pages that work end to end:
+
+| Phase | Backend                             | Pages rebuilt in the same phase              |
+| ----- | ----------------------------------- | -------------------------------------------- |
+| 1     | Accounts, roles, profile, errors    | Login, Signup, Profile                       |
+| 2     | Scholarship data, search            | Scholarship list, scholarship details        |
+| 3     | Eligibility engine, recommendations | Dashboard, Recommendations                   |
+| 4     | Applications, documents             | My Applications                              |
+| 5     | Reminders, notifications, renewals  | Notifications, Deadlines, Renewals, Settings |
+| 6     | Admin area                          | Admin pages                                  |
+| 7     | —                                   | Final pass over every page                   |
+
+### Phase 0: clean-up and ground rules (done, on `main`)
 
 - [x] Move the Next.js app into `frontend/` and delete the root-level HTML prototypes.
 - [x] Single `.gitignore`, `.gitattributes`, `.editorconfig`, and an `.env.example` for each app.
@@ -86,19 +98,23 @@ Each phase ends with working code merged to `main`, tests passing, and this file
 - [x] Add the Maven Wrapper, ESLint and Prettier; format the frontend code.
 - [x] Remove the duplicate CORS configuration.
 - [x] Rewrite the READMEs to describe what exists.
-- [ ] Branch per feature, pull request into `main`, one review before merge.
-- [ ] Fix the five React lint errors (state copied from browser storage inside effects). Each is fixed when its page is rebuilt in phase 7.
+- [x] Branch per phase, pull request into `main`, one review before merge.
+- [ ] Fix the five React lint errors (state copied from browser storage inside effects). Each is fixed when its page is rebuilt.
 
-### Phase 1: backend foundation
+### Phase 1: accounts and profile (done, branch `feature/phase-1-foundation`)
 
-- Flyway migration `V1` creating every table; drop `ddl-auto: update`.
-- `User` has role STUDENT or ADMIN. `StudentProfile` belongs to a `User`.
-- Profile fields the rules need:
-  - academic: course, level, year, CGPA or percentage, Class 10/12 marks;
-  - personal: category, gender, state of domicile, disability, minority status;
-  - financial: family income.
-- One error format for every endpoint, with field errors.
-- Remove the `{studentId}` endpoints in favour of `/me` endpoints, so no student can request another's data.
+- [x] Flyway migration `V1` creates every table; Hibernate only validates (`ddl-auto: validate`). Checked on MySQL 8.4 and H2.
+- [x] `User` has role STUDENT or ADMIN. `StudentProfile` belongs to a `User` and is created at signup.
+- [x] Profile fields the rules need:
+  - academic: level, course, institution, year, CGPA (out of 10), Class 10/12 percentages;
+  - personal: gender, category, state of domicile (fixed list of 36), disability, minority status;
+  - financial: annual family income in rupees.
+- [x] One error format for every endpoint, with field errors; broken JSON and unknown values are 400, never 500.
+- [x] `{studentId}` endpoints removed. Profile, applications and dashboard are `/me` only.
+- [x] Login safety: 15-minute lock after 5 wrong passwords in a row; 30 logins per 15 minutes and 10 signups per hour per network; passwords need 8+ characters with a letter and a number.
+- [x] `./mvnw spring-boot:test-run` runs the API on an in-memory database for frontend work.
+- [x] Pages: Login, Signup (live password rules, show/hide, field errors), Profile in three steps with saved progress. Expired sessions return to login and then to the page the student was on.
+- [x] Tests: 40 backend tests (unit and integration).
 
 ### Phase 2: scholarship data
 
@@ -147,11 +163,10 @@ Each phase ends with working code merged to `main`, tests passing, and this file
   - students by category and state.
 - CSV exports with no contact details, and cells escaped against formula injection.
 
-### Phase 7: frontend
+### Phase 7: final pass over the frontend
 
-- Keep the team's visual design; replace placeholder pages with the real flows above.
+- Keep the team's visual design. By now every page has been rebuilt in its phase; this pass checks them together.
 - Every page loads from the API; no hard-coded scholarships.
-- Profile builder in steps, with progress saved per step.
 - Scholarship card shows status (eligible / maybe / not eligible) and the rule that decides it.
 - Admin pages behind the ADMIN role.
 - Accessibility: labels on every input, keyboard navigation, visible focus, readable contrast.

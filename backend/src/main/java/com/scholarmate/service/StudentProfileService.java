@@ -3,71 +3,55 @@ package com.scholarmate.service;
 import com.scholarmate.dto.StudentProfileRequest;
 import com.scholarmate.dto.StudentProfileResponse;
 import com.scholarmate.entity.StudentProfile;
-import com.scholarmate.exception.ConflictException;
 import com.scholarmate.exception.ResourceNotFoundException;
 import com.scholarmate.repository.StudentProfileRepository;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * Every method takes the email from the login token, never an id from the request, so a
+ * student can only ever reach their own profile.
+ */
 @Service
 public class StudentProfileService {
-    private final StudentProfileRepository repository;
-    public StudentProfileService(StudentProfileRepository repository) { this.repository = repository; }
 
-    public StudentProfileResponse create(StudentProfileRequest request, String authenticatedEmail) {
-        requireOwnerEmail(request.email(), authenticatedEmail);
-        repository.findByEmailIgnoreCase(request.email()).ifPresent(profile -> { throw new ConflictException("A profile already exists for this email."); });
-        StudentProfile profile = new StudentProfile();
-        apply(profile, request);
-        return StudentProfileResponse.from(repository.save(profile));
+    private final StudentProfileRepository repository;
+
+    public StudentProfileService(StudentProfileRepository repository) {
+        this.repository = repository;
     }
-    public StudentProfileResponse get(Long id, String authenticatedEmail) {
-        StudentProfile profile = find(id);
-        requireOwner(profile, authenticatedEmail);
-        return StudentProfileResponse.from(profile);
+
+    @Transactional(readOnly = true)
+    public StudentProfileResponse getForEmail(String email) {
+        return StudentProfileResponse.from(findByEmail(email));
     }
-    public StudentProfileResponse update(Long id, StudentProfileRequest request, String authenticatedEmail) {
-        StudentProfile profile = find(id);
-        requireOwner(profile, authenticatedEmail);
-        requireOwnerEmail(request.email(), authenticatedEmail);
-        repository.findByEmailIgnoreCase(request.email()).filter(other -> !other.getId().equals(id))
-                .ifPresent(other -> { throw new ConflictException("This email belongs to another student profile."); });
-        apply(profile, request);
-        return StudentProfileResponse.from(repository.save(profile));
+
+    @Transactional
+    public StudentProfileResponse updateForEmail(StudentProfileRequest request, String email) {
+        StudentProfile profile = findByEmail(email);
+        profile.getUser().setFullName(request.fullName().trim());
+        profile.setGender(request.gender());
+        profile.setCategory(request.category());
+        profile.setDomicileState(blankToNull(request.domicileState()));
+        profile.setHasDisability(request.hasDisability());
+        profile.setMinority(request.minority());
+        profile.setEducationLevel(request.educationLevel());
+        profile.setCourse(blankToNull(request.course()));
+        profile.setInstitution(blankToNull(request.institution()));
+        profile.setYearOfStudy(request.yearOfStudy());
+        profile.setCgpa(request.cgpa());
+        profile.setClass10Percentage(request.class10Percentage());
+        profile.setClass12Percentage(request.class12Percentage());
+        profile.setAnnualFamilyIncome(request.annualFamilyIncome());
+        return StudentProfileResponse.from(repository.saveAndFlush(profile));
     }
-    public StudentProfileResponse getForEmail(String authenticatedEmail) {
-        StudentProfile profile = repository.findByEmailIgnoreCase(authenticatedEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Student profile not found."));
-        return StudentProfileResponse.from(profile);
-    }
-    public StudentProfileResponse updateForEmail(StudentProfileRequest request, String authenticatedEmail) {
-        StudentProfile profile = repository.findByEmailIgnoreCase(authenticatedEmail)
-                .orElseThrow(() -> new ResourceNotFoundException("Student profile not found."));
-        requireOwner(profile, authenticatedEmail);
-        requireOwnerEmail(request.email(), authenticatedEmail);
-        repository.findByEmailIgnoreCase(request.email()).filter(other -> !other.getId().equals(profile.getId()))
-                .ifPresent(other -> { throw new ConflictException("This email belongs to another student profile."); });
-        apply(profile, request);
-        return StudentProfileResponse.from(repository.save(profile));
-    }
-    public StudentProfile find(Long id) { return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Student profile not found.")); }
+
     public StudentProfile findByEmail(String email) {
-        return repository.findByEmailIgnoreCase(email)
+        return repository.findByUserEmail(email)
                 .orElseThrow(() -> new ResourceNotFoundException("Student profile not found."));
     }
-    private void requireOwner(StudentProfile profile, String authenticatedEmail) {
-        requireOwnerEmail(profile.getEmail(), authenticatedEmail);
-    }
-    private void requireOwnerEmail(String profileEmail, String authenticatedEmail) {
-        if (profileEmail == null || authenticatedEmail == null
-                || !profileEmail.equalsIgnoreCase(authenticatedEmail)) {
-            throw new AccessDeniedException("You cannot access another student's profile.");
-        }
-    }
-    private void apply(StudentProfile profile, StudentProfileRequest request) {
-        profile.setFullName(request.fullName()); profile.setEmail(request.email().trim().toLowerCase());
-        profile.setCourse(request.course()); profile.setCollege(request.college()); profile.setEducationLevel(request.educationLevel());
-        profile.setAcademicMarks(request.academicMarks()); profile.setFamilyIncome(request.familyIncome());
-        profile.setCategory(request.category()); profile.setState(request.state());
+
+    private static String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 }

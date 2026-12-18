@@ -6,6 +6,7 @@ Spring Boot 3.5 REST API for ScholarMate, backed by MySQL.
 
 - Java 17 or later (built and tested on JDK 17 and 25)
 - Spring Boot 3.5: Web, Validation, Data JPA, Security
+- Flyway for database changes
 - JWT login tokens (jjwt), BCrypt password hashing
 - MySQL 8
 - Maven, through the included wrapper (`mvnw`), so no separate install is needed
@@ -21,9 +22,49 @@ Spring Boot 3.5 REST API for ScholarMate, backed by MySQL.
    ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
    ```
 
-The API listens on http://localhost:8080 and creates the `scholarmate` database on first run. It refuses to start if `JWT_SECRET` is missing, too short, or the well-known example key from online tutorials.
+The API listens on http://localhost:8080. On first run it creates the `scholarmate` database and Flyway creates the tables. It refuses to start if `JWT_SECRET` is missing, too short, or the well-known example key from online tutorials.
 
 Settings are read from real environment variables first, then from `.env`. Everything is listed in `.env.example`.
+
+### Trying it without MySQL
+
+```bash
+./mvnw spring-boot:test-run
+```
+
+This starts the same API on an in-memory database (H2) with a development-only JWT key. Data is lost when it stops. Use it for frontend work, never for a deployment.
+
+## Database changes
+
+Tables are created and changed only by the SQL files in `src/main/resources/db/migration` (`V1__initial_schema.sql`, then `V2__...`, and so on). Flyway runs new files at startup and records them in `flyway_schema_history`. Hibernate only checks that the entities match the tables, and the API stops at startup if they don't.
+
+- To change a table, add a new migration file. Never edit one that is already on `main`.
+- **If you ran the API before Phase 1**, your local database was made by Hibernate and Flyway will refuse it. Drop it once, and it is recreated on the next start: `DROP DATABASE scholarmate;`
+
+## Accounts and roles
+
+- Signup always creates a `STUDENT` account, with an empty profile.
+- There is no admin signup. To make an admin, change the role in the database:
+  `UPDATE users SET role = 'ADMIN' WHERE email = '...';` (the admin area comes in phase 6).
+- Passwords: 8 to 100 characters with at least one letter and one number, stored as BCrypt hashes.
+- Five wrong passwords in a row lock the account for 15 minutes. Each network address may also try at most 30 logins per 15 minutes and create at most 10 accounts per hour. Both answer `429` with a `Retry-After` header.
+- Behind a proxy (Render, nginx), set `FORWARD_HEADERS_STRATEGY=framework` so these limits see the visitor's address rather than the proxy's.
+
+## Errors
+
+Every error has the same JSON shape:
+
+```json
+{
+  "timestamp": "2026-12-19T10:15:30",
+  "status": 400,
+  "error": "Bad Request",
+  "message": "Please correct the highlighted fields.",
+  "validationErrors": { "cgpa": "CGPA must be between 0 and 10" }
+}
+```
+
+`validationErrors` appears only for form errors, keyed by field name.
 
 ## Code layout
 
@@ -35,28 +76,29 @@ src/main/java/com/scholarmate/
   entity/       JPA entities
   exception/    error types and the global error handler
   repository/   Spring Data repositories
-  security/     JWT creation, validation and the request filter
+  security/     JWT, the request filter and the login rate limiter
   service/      business logic
+  validation/   custom checks (Indian states and union territories)
+src/main/resources/db/migration/   Flyway SQL migrations
 ```
 
 ## Endpoints
 
 Every endpoint except signup and login needs an `Authorization: Bearer <token>` header.
 
-| Method | Path | Purpose |
-| --- | --- | --- |
-| POST | `/api/auth/signup` | Create a student account |
-| POST | `/api/auth/login` | Log in and receive a token |
-| GET | `/api/auth/me` | The logged-in user |
-| POST | `/api/students/profile` | Create the logged-in student's profile |
-| GET, PUT | `/api/students/profile/me` | Read or update that profile |
-| GET | `/api/scholarships?query=&educationLevel=&category=&maxFamilyIncome=` | Search scholarships |
-| GET | `/api/scholarships/{id}` | One scholarship |
-| POST, GET | `/api/students/me/applications` | Apply, or list my applications |
-| PATCH | `/api/applications/{id}/status` | Change an application's status (admin only) |
-| GET | `/api/students/me/dashboard` | Dashboard summary |
+| Method    | Path                                                                  | Purpose                                      |
+| --------- | --------------------------------------------------------------------- | -------------------------------------------- |
+| POST      | `/api/auth/signup`                                                    | Create a student account                     |
+| POST      | `/api/auth/login`                                                     | Log in and receive a token                   |
+| GET       | `/api/auth/me`                                                        | The logged-in user                           |
+| GET, PUT  | `/api/students/me/profile`                                            | Read or save the logged-in student's profile |
+| GET       | `/api/scholarships?query=&educationLevel=&category=&maxFamilyIncome=` | Search scholarships                          |
+| GET       | `/api/scholarships/{id}`                                              | One scholarship                              |
+| POST, GET | `/api/students/me/applications`                                       | Apply, or list my applications               |
+| PATCH     | `/api/applications/{id}/status`                                       | Change an application's status (admin only)  |
+| GET       | `/api/students/me/dashboard`                                          | Dashboard summary                            |
 
-The older `/api/students/{studentId}/...` routes still exist and check that the ID belongs to the logged-in student. They will be removed in Phase 1 (see `PLAN.md`) in favour of the `/me` routes.
+Student routes all use `/me`: the student is taken from the token, never from an id in the URL, so no student can reach another's data.
 
 ## Tests
 
@@ -64,4 +106,7 @@ The older `/api/students/{studentId}/...` routes still exist and check that the 
 ./mvnw test
 ```
 
-Unit tests cover signup and login, the auth controller, and token creation and validation, including refusing weak or missing secrets.
+- Unit tests: signup and login (including the lock and the per-network limits), the auth controller, and JWT creation and validation, including refusing weak or missing secrets.
+- Integration tests run the whole app on H2 with the real Flyway migrations: sign up, log in, `/me`, duplicate emails, the lock, admin-only routes, CORS, and the profile API.
+
+No database or Docker is needed to run them.

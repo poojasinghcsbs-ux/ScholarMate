@@ -10,14 +10,23 @@ spring:
     password: ${DB_PASSWORD:}
   jpa:
     hibernate:
-      ddl-auto: update
+      # Tables are created and changed only by Flyway (db/migration). Hibernate just checks
+      # at startup that the entities match the tables.
+      ddl-auto: validate
     open-in-view: false
     properties:
       hibernate:
         format_sql: true
+        jdbc:
+          time_zone: UTC
+  flyway:
+    locations: classpath:db/migration
 
 server:
   port: ${PORT:8080}
+  # Set to "framework" when running behind a proxy (Render, nginx) so the client IP used for
+  # login limits comes from X-Forwarded-For. Leave "none" otherwise: the header can be faked.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
 
 app:
   cors:

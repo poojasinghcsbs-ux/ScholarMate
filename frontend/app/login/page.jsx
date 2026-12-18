@@ -1,78 +1,111 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useState } from "react";
+import AuthLayout from "../components/AuthLayout";
+import { FormField, PasswordField } from "../components/FormField";
 import { apiRequest } from "../lib/api";
+import { describeError } from "../lib/formErrors";
+import { safeNextPath, saveSession, useSession } from "../lib/session";
 
-export default function Login() {
+function LoginForm() {
   const router = useRouter();
+  const params = useSearchParams();
+  const next = safeNextPath(params.get("next"));
+  const { signedIn } = useSession();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // Already logged in (e.g. opened /login in a second tab): go straight on.
+  useEffect(() => {
+    if (signedIn && !loading) router.replace(next);
+  }, [signedIn, loading, next, router]);
+
+  const update = (event) => {
+    setForm({ ...form, [event.target.name]: event.target.value });
+    setErrors({ ...errors, [event.target.name]: undefined });
+  };
+
   const submit = async (event) => {
     event.preventDefault();
-    setLoading(true);
+    const found = {};
+    if (!form.email.trim()) found.email = "Enter your email address";
+    if (!form.password) found.password = "Enter your password";
+    setErrors(found);
     setMessage("");
-    const form = event.currentTarget;
+    if (Object.keys(found).length) return;
+
+    setLoading(true);
     try {
-      const data = await apiRequest("/api/auth/login", {
+      const session = await apiRequest("/api/auth/login", {
         method: "POST",
-        body: JSON.stringify({ email: form.email.value, password: form.password.value }),
+        body: JSON.stringify({ email: form.email.trim(), password: form.password }),
       });
-      localStorage.setItem("scholarMateToken", data.token);
-      localStorage.setItem("scholarMateAccount", JSON.stringify(data.user));
-      localStorage.setItem("scholarMateSession", JSON.stringify({ email: data.user.email }));
-      localStorage.setItem(
-        "scholarMateProfile",
-        JSON.stringify({ fullName: data.user.fullName, email: data.user.email }),
-      );
-      router.push("/dashboard");
+      saveSession(session);
+      router.replace(next);
     } catch (error) {
-      setMessage(error.message);
-    } finally {
+      const { form: formMessage, fields } = describeError(error);
+      setErrors(fields);
+      setMessage(formMessage);
+      setForm((f) => ({ ...f, password: "" }));
       setLoading(false);
     }
   };
 
   return (
-    <main className="auth">
-      <section className="auth-art">
-        <img src="/assets/study-bg.jpeg" alt="" />
-        <div className="portal-brand">
-          <span>🎓</span>
-          <b>
-            ScholarMate<small>Learn Today, Lead Tomorrow</small>
-          </b>
-        </div>
-        <h1>Every dream deserves a direction.</h1>
-      </section>
-      <section className="auth-panel">
-        <form className="auth-form" onSubmit={submit}>
-          <Link href="/home">← Back to home</Link>
-          <h1>Welcome back</h1>
-          <p className="subcopy">Log in to continue your scholarship journey.</p>
-          <label className="field">
-            Email address
-            <input required name="email" type="email" placeholder="you@example.com" />
-          </label>
-          <label className="field">
-            Password
-            <input required name="password" type="password" placeholder="Enter your password" />
-          </label>
-          {message && (
-            <p className="form-note" role="alert">
-              {message}
-            </p>
-          )}
-          <button className="primary" type="submit" disabled={loading}>
-            {loading ? "Logging in..." : "Log In →"}
-          </button>
-          <p className="form-note">
-            New to ScholarMate? <Link href="/signup">Create an account</Link>
-          </p>
-        </form>
-      </section>
-    </main>
+    <form onSubmit={submit} noValidate>
+      <h1>Welcome back</h1>
+      <p className="subcopy">Log in to continue your scholarship journey.</p>
+      {params.get("expired") && !message && (
+        <p className="form-alert info" role="status">
+          Your session has ended. Please log in again.
+        </p>
+      )}
+      <FormField
+        label="Email address"
+        name="email"
+        type="email"
+        autoComplete="email"
+        placeholder="you@example.com"
+        value={form.email}
+        onChange={update}
+        error={errors.email}
+        autoFocus
+      />
+      <PasswordField
+        label="Password"
+        name="password"
+        autoComplete="current-password"
+        placeholder="Enter your password"
+        value={form.password}
+        onChange={update}
+        error={errors.password}
+      />
+      {message && (
+        <p className="form-alert" role="alert">
+          {message}
+        </p>
+      )}
+      <button className="primary auth-submit" type="submit" disabled={loading}>
+        {loading ? "Logging in…" : "Log In →"}
+      </button>
+      <p className="form-note">
+        New to ScholarMate? <Link href="/signup">Create an account</Link>
+      </p>
+    </form>
+  );
+}
+
+export default function Login() {
+  return (
+    <AuthLayout image="/assets/study-bg.jpeg" headline="Every dream deserves a direction.">
+      {/* useSearchParams needs a Suspense boundary for static rendering. */}
+      <Suspense fallback={null}>
+        <LoginForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

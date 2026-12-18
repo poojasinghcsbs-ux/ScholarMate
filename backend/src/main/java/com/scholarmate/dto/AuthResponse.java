@@ -1,23 +1,21 @@
 package com.scholarmate.dto;
 
+import java.time.Instant;
+
+/** Returned by login: the token to send as "Authorization: Bearer ...", and who it belongs to. */
 public class AuthResponse {
 
     private String token;
     private String tokenType = "Bearer";
+    private Instant expiresAt;
     private UserResponse user;
 
     public AuthResponse() {
     }
 
-    public AuthResponse(String token, UserResponse user) {
+    public AuthResponse(String token, Instant expiresAt, UserResponse user) {
         this.token = token;
-        this.tokenType = "Bearer";
-        this.user = user;
-    }
-
-    public AuthResponse(String token, String tokenType, UserResponse user) {
-        this.token = token;
-        this.tokenType = tokenType;
+        this.expiresAt = expiresAt;
         this.user = user;
     }
 
@@ -25,23 +23,15 @@ public class AuthResponse {
         return token;
     }
 
-    public void setToken(String token) {
-        this.token = token;
-    }
-
     public String getTokenType() {
         return tokenType;
     }
 
-    public void setTokenType(String tokenType) {
-        this.tokenType = tokenType;
+    public Instant getExpiresAt() {
+        return expiresAt;
     }
 
     public UserResponse getUser() {
         return user;
-    }
-
-    public void setUser(UserResponse user) {
-        this.user = user;
     }
 }

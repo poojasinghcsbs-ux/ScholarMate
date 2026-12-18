@@ -1,0 +1,14 @@
+# Profile "h2": an in-memory database instead of MySQL. Used by the integration tests and by
+# `./mvnw spring-boot:test-run` for trying the API without installing MySQL.
+# Flyway creates the tables from the same migrations as MySQL. Data is lost when the process
+# stops. Never use this profile in production.
+spring:
+  datasource:
+    url: jdbc:h2:mem:scholarmate;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+
+app:
+  jwt:
+    # Development-only key. Real deployments set JWT_SECRET.
+    secret: ZGV2ZWxvcG1lbnQtb25seS1rZXktbm90LWZvci1wcm9kdWN0aW9uLTAxMjM0NTY3
