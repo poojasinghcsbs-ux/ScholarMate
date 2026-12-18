@@ -1,0 +1,189 @@
+# ScholarMate: project plan
+
+Last updated: 18 December 2026
+
+This file records where the project stands, what is still missing, and the order we will build it in. It replaces the earlier per-member notes in `backend/README.md`. Update it when a phase is finished.
+
+## 1. Where we are
+
+Two pieces of work exist.
+
+**This repository** (Pooja, Shristi, Sep to Dec 2026):
+
+- **Next.js frontend** (now in `frontend/app/`): login, signup, profile, dashboard, scholarship list and detail pages, applications, deadlines, renewals, notifications, settings. Login, signup, profile and the dashboard call the backend; the other pages use six hard-coded scholarships from `app/lib/scholarships.js`.
+- **Spring Boot 3.4 backend** in `backend/` (Java 17, MySQL, JPA):
+  - signup and login with BCrypt passwords and JWT;
+  - student profile create, read and update;
+  - scholarship search and detail;
+  - applying, application history and status changes (status changes are admin-only);
+  - a student dashboard summary.
+- **Static HTML prototypes** at the repository root (`dashboard.html`, `explore-scholarships.html`, and about 40 CSS/JS files, including several `*-fixes.css` and `*-redesign.css` versions). The Next.js pages replaced them.
+- **Tests:** three backend test classes (auth controller, auth service, JWT service). No CI.
+
+**The working prototype** (Aparna, built separately in Next.js and MongoDB, passing CI):
+
+- **Rule-based eligibility engine.** Each scholarship has structured rules (field, operator, value, must-meet or not, weight). For every student it answers "eligible", "maybe" or "not eligible", gives a score, and explains each rule in plain language ("Must be ₹2,50,000 or less. Yours is ₹3,00,000.").
+- **61 real 2026-27 scholarships,** each checked against its official source: 25 central schemes on NSP, 25 State/UT post-matric schemes, 10 Madhya Pradesh schemes and 1 private trust.
+  - Conditions the profile cannot check (for example, children of RPF staff) are kept as "Only for" notes.
+  - Schemes without announced dates say so.
+- **Recommendations:** "Recommended", "Might fit" and "Almost eligible" (fails exactly one rule).
+- **Applications:**
+  - Students track applications they made elsewhere.
+  - They can apply inside the app with a statement and document uploads. Uploads are checked by file content and stored privately on Cloudinary.
+  - Admins review applications with an eligibility snapshot.
+- **Deadline and renewal reminders:** a daily job sends in-app and email reminders (30, 7 and 1 days before), alerts students to new matches, and runs a yearly renewal cycle with the scholarship's conditions.
+- **Admin area:**
+  - scholarship create and edit, with a rule editor;
+  - an application review queue;
+  - analytics charts with table views;
+  - CSV exports.
+- **Hardening and tests:**
+  - security headers, login rate limiting and an account lockout;
+  - 76 unit tests and 16 browser tests, run in GitHub Actions on every push;
+  - a deployment guide.
+
+The prototype is the reference for behaviour. This repository is the codebase we keep and present.
+
+## 2. Problems to fix in this repository
+
+| Area | Problem | Fix |
+| --- | --- | --- |
+| Security | `application.yml` ships a default JWT secret, a well-known example key. Anyone can sign tokens if it is not overridden. | Remove the default and refuse to start without `JWT_SECRET`. |
+| Security | No limit on login attempts. | Add a per-account and per-IP limit with a temporary lockout. |
+| Data | Scholarship eligibility is free text plus one income field, so nothing can be checked automatically. | Store structured eligibility rules (section 4, phase 2). |
+| Data | The frontend shows six hard-coded scholarships with 2025 deadlines, some amounts not matching the official schemes, and company logos we have no permission to use. | Load the 61 verified scholarships from the API and drop the logos. |
+| Matching | "AI match" is a fixed formula (55 plus bonuses, capped at 96). It can call a student a 90% match for a scheme they cannot apply to. | Replace it with the rule engine. Show real reasons, not a percentage alone. |
+| Schema | `ddl-auto: update` changes tables silently. User and profile are linked only by email. | Use Flyway migrations. Give `student_profiles` a `user_id` foreign key. |
+| Workflow | Application status has only PENDING, SUBMITTED, APPROVED, REJECTED. | Use SAVED, APPLIED, UNDER_REVIEW, APPROVED, REJECTED, DISBURSED, WITHDRAWN, with rules for who may move each step. |
+| Repository | About 40 prototype files sit in the root next to the real app, including duplicates (`login.css`, `loginn.css`, `login-reference.css`). | Move the app to `frontend/`. Delete the prototypes (they stay in git history). |
+| Frontend | The greeting always says "Good Evening". Several pages are 3-line placeholders. | Time-based greeting. Build out every page in phase 7. |
+| Docs | The README lists Python ML, Docker, PostgreSQL and cloud deployment, none of which exist. | Rewrite it to describe what is actually built. |
+| Quality | No CI, so nothing checks a pull request before it is merged. | Add GitHub Actions in phase 8. |
+
+## 3. Architecture we are keeping
+
+```text
+frontend/   Next.js (App Router), talks to the API with a JWT
+backend/    Spring Boot 3, REST API, Spring Security + JWT, JPA, Flyway
+database    MySQL 8
+jobs        Spring @Scheduled, daily at 09:00 IST
+email       Resend (HTTP API) or any SMTP server
+files       Cloudinary, private uploads with short-lived links
+```
+
+The prototype's logic is ported to Java, not copied in. Its JavaScript is the specification, and its unit tests become JUnit tests with the same cases.
+
+## 4. Phases
+
+Each phase ends with working code merged to `main`, tests passing, and this file updated.
+
+### Phase 0: clean-up and ground rules (done locally, not yet pushed)
+
+- [x] Move the Next.js app into `frontend/` and delete the root-level HTML prototypes.
+- [x] Single `.gitignore`, `.gitattributes`, `.editorconfig`, and an `.env.example` for each app.
+- [x] Remove the default JWT secret. The API now refuses to start without a strong one (4 new tests).
+- [x] Upgrade Next.js 15.4 to 16.5 (15.4 had a critical security advisory) and Spring Boot 3.4 to 3.5 (3.4 is out of support and its test libraries fail on JDK 25).
+- [x] Add the Maven Wrapper, ESLint and Prettier; format the frontend code.
+- [x] Remove the duplicate CORS configuration.
+- [x] Rewrite the READMEs to describe what exists.
+- [ ] Branch per feature, pull request into `main`, one review before merge.
+- [ ] Fix the five React lint errors (state copied from browser storage inside effects). Each is fixed when its page is rebuilt in phase 7.
+
+### Phase 1: backend foundation
+
+- Flyway migration `V1` creating every table; drop `ddl-auto: update`.
+- `User` has role STUDENT or ADMIN. `StudentProfile` belongs to a `User`.
+- Profile fields the rules need:
+  - academic: course, level, year, CGPA or percentage, Class 10/12 marks;
+  - personal: category, gender, state of domicile, disability, minority status;
+  - financial: family income.
+- One error format for every endpoint, with field errors.
+- Remove the `{studentId}` endpoints in favour of `/me` endpoints, so no student can request another's data.
+
+### Phase 2: scholarship data
+
+- `scholarship_rules` table: field, operator (`GTE`, `LTE`, `EQ`, `IN`, `NOT_IN`, `BOOL`), value, label, must-meet, weight.
+- Scholarship fields:
+  - opening date; deadline, which may be empty for "not announced";
+  - amount text and an amount value;
+  - required documents;
+  - official source link;
+  - "Only for" note;
+  - renewable flag and renewal conditions.
+- Seed the 61 verified scholarships through a Flyway data migration.
+- Search and filters: level, category, state, provider type, open only, "only ones I qualify for"; sort by best match, deadline or amount.
+
+### Phase 3: eligibility engine and recommendations
+
+- `EligibilityEngine` (pure Java, no database): per rule passed, failed or unknown, with a plain-language hint; overall status and weighted score.
+- Port all engine test cases to JUnit.
+- `GET /api/students/me/recommendations` returns the three groups (recommended, might fit, almost eligible).
+- Scholarship detail returns the rule-by-rule breakdown for the logged-in student.
+
+### Phase 4: applications and documents
+
+- Track an outside application (link, applied date, status, notes) or apply in the app.
+- In-app application: statement (minimum length), required documents, submit only when every must-meet rule passes and the deadline is open.
+- Upload checks: file type read from the bytes, 5 MB limit, private storage, links that expire after a few minutes.
+- Status history table, so every change records who and when.
+
+### Phase 5: reminders, notifications and renewals
+
+- `notifications` table and API: list, unread count, mark read.
+- Daily scheduled job:
+  - deadline reminders at 30, 7 and 1 days, never sent twice, with catch-up after a missed day;
+  - new-match alerts;
+  - renewal reminders.
+- Email through Resend with plain HTML templates; per-student email settings.
+- Approving a renewable scholarship starts its renewal cycle; "I've renewed it" moves it to next year.
+
+### Phase 6: admin area
+
+- Scholarship create, edit and close, with the rule editor and validation (rules must use known fields and operators).
+- Review queue: eligibility snapshot, statement, documents, decision with a message to the student.
+- Analytics:
+  - students and profile completion;
+  - applications by status, approval rate, amount awarded;
+  - students by category and state.
+- CSV exports with no contact details, and cells escaped against formula injection.
+
+### Phase 7: frontend
+
+- Keep the team's visual design; replace placeholder pages with the real flows above.
+- Every page loads from the API; no hard-coded scholarships.
+- Profile builder in steps, with progress saved per step.
+- Scholarship card shows status (eligible / maybe / not eligible) and the rule that decides it.
+- Admin pages behind the ADMIN role.
+- Accessibility: labels on every input, keyboard navigation, visible focus, readable contrast.
+
+### Phase 8: testing and CI
+
+- Backend: unit tests for the engine, status rules, reminders and validation; integration tests against MySQL (Testcontainers).
+- Frontend: component tests for forms; Playwright tests for register, profile, recommendations, apply, admin review.
+- GitHub Actions: build and test both apps on every push and pull request.
+
+### Phase 9: deployment
+
+- Frontend on Vercel.
+- Backend as a Docker image on Render (free web service).
+- MySQL on a managed free tier (Aiven or TiDB Cloud).
+- `DEPLOY.md` with each step, environment variables and a security checklist.
+- Health endpoint, startup check for missing settings.
+
+### Phase 10: documentation and report
+
+- Rewrite `README.md` and `backend/README.md` to describe what exists, how to run it, and how it is tested.
+- Update the Major Project report for the Spring Boot + MySQL design: architecture diagram, ER diagram, API table, test results, new screenshots.
+
+## 5. Decisions still open
+
+- Who owns which phase. Suggested: Pooja on applications and documents (phase 4), Shristi on security and admin (phases 0, 1, 6), Aparna on data, engine and reminders (phases 2, 3, 5), Astha on frontend and testing (phases 7, 8), with everyone on the report.
+- Whether the repository stays public. Student data is never committed, but a private repository avoids questions about the scholarship data and test accounts.
+- Resend or college SMTP for email.
+
+## 6. Definition of done for the submission
+
+- A student can register, complete a profile, see which of the 61 scholarships they qualify for and why, apply or track an application, and get reminders before deadlines and renewals.
+- An admin can add a scholarship with rules, review applications and see analytics.
+- CI is green on `main`, and the app is live on a public URL.
+- README, deployment guide and report match the code.

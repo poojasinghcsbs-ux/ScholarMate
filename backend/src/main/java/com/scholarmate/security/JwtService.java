@@ -12,42 +12,49 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.util.Date;
 import java.util.function.Function;
 
 @Service
 public class JwtService {
 
-    @Value("${app.jwt.secret}")
-    private String secretKey;
+    /** Example key copied from many tutorials. Tokens signed with it can be forged by anyone. */
+    private static final String PUBLIC_EXAMPLE_KEY =
+            "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
 
-    @Value("${app.jwt.expiration-ms}")
-    private long jwtExpiration;
+    private static final int MIN_KEY_BYTES = 32;
 
-    public JwtService() {
-    }
+    private final SecretKey signingKey;
+    private final long jwtExpiration;
 
-    public JwtService(String secretKey, long jwtExpiration) {
-        this.secretKey = secretKey;
+    public JwtService(@Value("${app.jwt.secret:}") String secret,
+                      @Value("${app.jwt.expiration-ms}") long jwtExpiration) {
+        this.signingKey = buildSigningKey(secret);
         this.jwtExpiration = jwtExpiration;
     }
 
-    private SecretKey getSigningKey() {
+    /**
+     * Accepts a Base64 secret or plain text of at least 32 bytes. Refuses to start without one,
+     * so a deployment can never fall back to a shared default.
+     */
+    static SecretKey buildSigningKey(String secret) {
+        if (secret == null || secret.isBlank()) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is not set. Generate one with: openssl rand -base64 48");
+        }
+        if (secret.trim().equalsIgnoreCase(PUBLIC_EXAMPLE_KEY)) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is the public example key. Generate your own with: openssl rand -base64 48");
+        }
         byte[] keyBytes;
         try {
-            keyBytes = Decoders.BASE64.decode(secretKey);
-        } catch (IllegalArgumentException ex) {
-            keyBytes = secretKey.getBytes(StandardCharsets.UTF_8);
+            keyBytes = Decoders.BASE64.decode(secret.trim());
+        } catch (RuntimeException notBase64) {
+            keyBytes = secret.getBytes(StandardCharsets.UTF_8);
         }
-        if (keyBytes.length < 32) {
-            try {
-                keyBytes = MessageDigest.getInstance("SHA-256").digest(
-                        secretKey.getBytes(StandardCharsets.UTF_8));
-            } catch (NoSuchAlgorithmException ex) {
-                throw new IllegalStateException("SHA-256 is unavailable", ex);
-            }
+        if (keyBytes.length < MIN_KEY_BYTES) {
+            throw new IllegalStateException(
+                    "JWT_SECRET is too short. It needs at least " + MIN_KEY_BYTES + " bytes.");
         }
         return Keys.hmacShaKeyFor(keyBytes);
     }
@@ -61,7 +68,7 @@ public class JwtService {
                 .subject(email)
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + jwtExpiration))
-                .signWith(getSigningKey())
+                .signWith(signingKey)
                 .compact();
     }
 
@@ -112,7 +119,7 @@ public class JwtService {
             Function<Claims, T> claimsResolver) {
 
         Claims claims = Jwts.parser()
-                .verifyWith(getSigningKey())
+                .verifyWith(signingKey)
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();

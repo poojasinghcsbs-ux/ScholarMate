@@ -10,12 +10,14 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class JwtServiceTest {
 
+    private static final String TEST_SECRET = "dGVzdC1vbmx5LXNlY3JldC1mb3ItdW5pdC10ZXN0cy0xMjM0NTY3ODkw";
+
     private JwtService jwtService;
 
     @BeforeEach
     void setUp() {
-        // Strong test 256-bit secret key and 1 hour expiration
-        String testSecret = "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970";
+        // 1 hour expiry; the key is used only in tests
+        String testSecret = TEST_SECRET;
         long testExpirationMs = 3600000;
         jwtService = new JwtService(testSecret, testExpirationMs);
     }
@@ -65,11 +67,40 @@ class JwtServiceTest {
     void validateToken_ExpiredToken_ReturnsFalse() {
         // Create JwtService with negative expiration (already expired)
         JwtService expiredJwtService = new JwtService(
-                "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970",
+                TEST_SECRET,
                 -1000
         );
         String token = expiredJwtService.generateToken("student@example.com");
 
         assertFalse(expiredJwtService.isTokenValid(token));
+    }
+
+    @Test
+    @DisplayName("Refuses to start without a secret")
+    void missingSecret_IsRejected() {
+        IllegalStateException error =
+                assertThrows(IllegalStateException.class, () -> new JwtService("", 3600000));
+        assertTrue(error.getMessage().contains("JWT_SECRET is not set"));
+    }
+
+    @Test
+    @DisplayName("Refuses the public example key")
+    void publicExampleKey_IsRejected() {
+        assertThrows(IllegalStateException.class, () -> new JwtService(
+                "404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970", 3600000));
+    }
+
+    @Test
+    @DisplayName("Refuses a secret shorter than 32 bytes")
+    void shortSecret_IsRejected() {
+        assertThrows(IllegalStateException.class, () -> new JwtService("too-short", 3600000));
+    }
+
+    @Test
+    @DisplayName("A token signed with another key is invalid")
+    void tokenFromOtherKey_IsInvalid() {
+        JwtService other = new JwtService("YW5vdGhlci10ZXN0LW9ubHktc2VjcmV0LWtleS0xMjM0NTY3ODkwYWJj", 3600000);
+        String token = other.generateToken("student@example.com");
+        assertFalse(jwtService.isTokenValid(token));
     }
 }

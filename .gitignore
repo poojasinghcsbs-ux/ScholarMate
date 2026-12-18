@@ -1,5 +1,24 @@
+# Dependencies and build output
 node_modules/
 .next/
+out/
+target/
+
+# Local settings and secrets
 .env
-.env.local
+.env.*
+!.env.example
+
+# Logs
 npm-debug.log*
+*.log
+
+# Editors and OS
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.DS_Store
+Thumbs.db

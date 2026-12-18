@@ -1,57 +1,67 @@
-# ScholarMate Backend
+# ScholarMate API
 
-Spring Boot + MySQL backend for the existing ScholarMate frontend.
+Spring Boot 3.5 REST API for ScholarMate, backed by MySQL.
 
-## Planned stack
+## Stack
 
-- Java 17
-- Spring Boot 3.4
-- Maven
-- MySQL
-- Spring Web, Validation, Spring Data JPA
+- Java 17 or later (built and tested on JDK 17 and 25)
+- Spring Boot 3.5: Web, Validation, Data JPA, Security
+- JWT login tokens (jjwt), BCrypt password hashing
+- MySQL 8
+- Maven, through the included wrapper (`mvnw`), so no separate install is needed
 
-## Folder layout
+## Setup
+
+1. Copy `.env.example` to `.env` in this folder and fill in:
+   - `DB_PASSWORD`: your local MySQL password.
+   - `JWT_SECRET`: at least 32 bytes. Generate one with `openssl rand -base64 48`.
+2. Start the API:
+
+   ```bash
+   ./mvnw spring-boot:run        # Windows: mvnw.cmd spring-boot:run
+   ```
+
+The API listens on http://localhost:8080 and creates the `scholarmate` database on first run. It refuses to start if `JWT_SECRET` is missing, too short, or the well-known example key from online tutorials.
+
+Settings are read from real environment variables first, then from `.env`. Everything is listed in `.env.example`.
+
+## Code layout
 
 ```text
 src/main/java/com/scholarmate/
-  config/          # CORS and security configuration
-  controller/      # REST endpoints
-  service/         # Business logic
-  repository/      # Database access
-  entity/          # Database models
-  dto/             # Request/response objects
-  exception/       # Error handling
-src/main/resources/
-  application.yml  # Server and database configuration
+  config/       security and CORS
+  controller/   REST endpoints
+  dto/          request and response bodies
+  entity/       JPA entities
+  exception/    error types and the global error handler
+  repository/   Spring Data repositories
+  security/     JWT creation, validation and the request filter
+  service/      business logic
 ```
 
-## Member 1 APIs completed
+## Endpoints
 
-These APIs are implemented without authentication for now. Member 2 can later secure them with JWT and replace `studentId` in the URL with the authenticated user.
+Every endpoint except signup and login needs an `Authorization: Bearer <token>` header.
 
-| Module | Method | Endpoint |
-|---|---|---|
-| Student profile | POST | `/api/students/profile` |
-| Student profile | GET | `/api/students/{studentId}/profile` |
-| Student profile | PUT | `/api/students/{studentId}/profile` |
-| Scholarship search | GET | `/api/scholarships?query=&educationLevel=&category=&maxFamilyIncome=` |
-| Scholarship details | GET | `/api/scholarships/{scholarshipId}` |
-| Apply for scholarship | POST | `/api/students/{studentId}/applications` |
-| Application history | GET | `/api/students/{studentId}/applications` |
-| Update application status | PATCH | `/api/applications/{applicationId}/status` |
-| Student dashboard | GET | `/api/students/{studentId}/dashboard` |
+| Method | Path | Purpose |
+| --- | --- | --- |
+| POST | `/api/auth/signup` | Create a student account |
+| POST | `/api/auth/login` | Log in and receive a token |
+| GET | `/api/auth/me` | The logged-in user |
+| POST | `/api/students/profile` | Create the logged-in student's profile |
+| GET, PUT | `/api/students/profile/me` | Read or update that profile |
+| GET | `/api/scholarships?query=&educationLevel=&category=&maxFamilyIncome=` | Search scholarships |
+| GET | `/api/scholarships/{id}` | One scholarship |
+| POST, GET | `/api/students/me/applications` | Apply, or list my applications |
+| PATCH | `/api/applications/{id}/status` | Change an application's status (admin only) |
+| GET | `/api/students/me/dashboard` | Dashboard summary |
 
-Member 2 should use the existing `Scholarship` entity for admin scholarship CRUD rather than creating a duplicate entity.
+The older `/api/students/{studentId}/...` routes still exist and check that the ID belongs to the logged-in student. They will be removed in Phase 1 (see `PLAN.md`) in favour of the `/me` routes.
 
-## Local requirements before running
-
-1. Install JDK 17.
-2. Install Maven.
-3. Install MySQL. The standard local URL will create the `scholarmate` database automatically.
-4. Set `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` from `.env.example` in your local environment.
-
-When implementation begins, start it from this folder with:
+## Tests
 
 ```bash
-mvn spring-boot:run
+./mvnw test
 ```
+
+Unit tests cover signup and login, the auth controller, and token creation and validation, including refusing weak or missing secrets.

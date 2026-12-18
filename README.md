@@ -1,234 +1,73 @@
-# 🎓 ScholarMate
+# ScholarMate
 
-### AI-Powered Scholarship Management & Renewal Platform
+ScholarMate helps students in India find scholarships they qualify for and keep track of them through to renewal. A student fills in one profile. ScholarMate checks it against each scholarship's rules and explains which rules pass and which fail. It also tracks applications and reminds the student before deadlines and renewal dates.
 
-ScholarMate is an intelligent web-based scholarship management platform designed to simplify the scholarship journey for students. It helps students discover suitable scholarships, evaluate eligibility, receive personalized recommendations, track applications, monitor deadlines, and manage renewal requirements through a centralized and user-friendly dashboard.
+Major Project-I, B.Tech (Computer Science and Business Systems), School of Information Technology, RGPV Bhopal, July–December 2026.
 
-The platform aims to reduce the manual effort involved in searching and managing scholarships while helping students avoid missed deadlines, incomplete applications, and overlooked renewal opportunities.
+## Status
 
----
+The project is being built in phases; see [PLAN.md](PLAN.md) for the full plan and progress.
 
-## 📌 About the Project
+Working today:
 
-Finding and managing scholarships can be challenging for students due to complex eligibility criteria, multiple application deadlines, changing requirements, and the lack of personalized guidance.
+- Student signup and login (BCrypt-hashed passwords, JWT).
+- Student profile: create, view and update.
+- Scholarship search and detail pages.
+- Applying to a scholarship and viewing application history; admins can change an application's status.
+- A dashboard with application counts and upcoming deadlines.
 
-Traditional scholarship platforms often provide only basic scholarship information, requiring students to manually search, compare, track applications, and remember renewal deadlines.
+Next up: the real scholarship data with structured eligibility rules, the eligibility engine, and reminders.
 
-**ScholarMate** addresses these challenges by combining scholarship discovery, AI-based matching, application tracking, renewal monitoring, and automated notifications into one integrated platform.
-
----
-
-## 🎯 Problem Statement
-
-Students commonly face difficulties such as:
-
-- Finding scholarships that match their eligibility
-- Understanding complex eligibility criteria
-- Keeping track of application deadlines
-- Receiving personalized scholarship recommendations
-- Monitoring application and renewal status
-- Remembering renewal requirements
-- Missing important updates and reminders
-
-ScholarMate is designed to solve these problems through an intelligent and centralized scholarship management system.
-
----
-
-## 💡 Our Solution
-
-ScholarMate provides a complete scholarship management experience where students can:
-
-- Create and manage their scholarship profile
-- Discover relevant scholarship opportunities
-- Receive AI-based scholarship recommendations
-- Check eligibility requirements
-- Track application progress
-- Monitor renewal deadlines and requirements
-- Receive reminders for important actions
-- Manage their entire scholarship journey from one dashboard
-
----
-
-## ✨ Key Features
-
-### 👨‍🎓 Student Module
-
-- Student registration and login
-- Scholarship profile management
-- Scholarship search and filtering
-- Eligibility details and scholarship information
-- Personalized student dashboard
-
-### 🤖 AI Scholarship Matching
-
-- Profile-based scholarship recommendations
-- Eligibility-aware matching
-- Personalized scholarship suggestions
-- Alternative scholarship recommendations
-
-### 📋 Application Tracking
-
-- Track scholarship applications
-- Monitor application status
-- View pending requirements
-- Maintain application history
-
-### 🔄 Renewal Tracking
-
-- Monitor scholarship renewal deadlines
-- View renewal requirements
-- Track renewal readiness
-- Receive renewal reminders
-
-### 🔔 Notifications & Automation
-
-- Upcoming deadline alerts
-- Pending action reminders
-- Automated renewal notifications
-- Personalized dashboard updates
-
-### 🛠️ Admin Dashboard
-
-- Add and manage scholarships
-- Update eligibility criteria
-- Manage deadlines and renewal requirements
-- Manage student records
-- Monitor applications and basic analytics
-
----
-
-## 🧩 Project Modules
-
-1. Authentication Module
-2. Student Profile Module
-3. Scholarship Discovery Module
-4. AI Recommendation Module
-5. Application Tracking Module
-6. Renewal Tracking Module
-7. Notification & Automation Module
-8. Admin Management Module
-
----
-
-## 🛠️ Tech Stack
-
-### Frontend
-
-- HTML
-- CSS
-- JavaScript
-- Next.js
-- Tailwind CSS
-
-### Backend
-
-- Java
-- Spring Boot
-- REST APIs
-- Spring Security / JWT
-
-### Database
-
-- PostgreSQL / MySQL
-- Spring Data JPA
-- Hibernate
-
-### AI & Recommendation
-
-- Python
-- Machine Learning
-- LLM/API Integration
-
-### Automation
-
-- Spring Scheduler
-- Cron Jobs
-- Email Notification API
-
-### DevOps & Deployment
-
-- Git
-- GitHub
-- Docker
-- GitHub Actions
-- Cloud Deployment
-
----
-
-## 🔄 High-Level Workflow
+## Repository layout
 
 ```text
-Student Registration/Login
-          ↓
-Create Scholarship Profile
-          ↓
-AI-Based Eligibility Analysis
-          ↓
-Personalized Scholarship Recommendations
-          ↓
-View Scholarship Details
-          ↓
-Track Applications
-          ↓
-Monitor Deadlines & Renewal Requirements
-          ↓
-Receive Automated Notifications
-          ↓
-Complete Renewal Requirements
+frontend/   Next.js 16 web app (React 19)
+backend/    Spring Boot 3.5 REST API (Java 17+, MySQL, Spring Security, JWT)
+PLAN.md     Project plan and progress
 ```
 
----
+## Running it locally
 
-## 🎯 Project Objectives
+You need Node.js 20.9 or later, JDK 17 or later, and MySQL 8.
 
-- Recommend scholarships based on student eligibility
-- Simplify scholarship discovery and application tracking
-- Automate deadline and renewal reminders
-- Provide personalized scholarship recommendations
-- Reduce missed deadlines and scholarship opportunities
-- Centralize scholarship-related information
-- Improve transparency and student awareness
+**1. Backend** (http://localhost:8080)
 
----
+```bash
+cd backend
+cp .env.example .env      # then set DB_PASSWORD and JWT_SECRET
+./mvnw spring-boot:run    # on Windows: mvnw.cmd spring-boot:run
+```
 
-## 🚀 Future Enhancements
+The API refuses to start without a `JWT_SECRET` of at least 32 bytes. Generate one with `openssl rand -base64 48`. The database `scholarmate` is created on first run.
 
-- AI-based prediction of eligibility changes
-- Integration with additional scholarship providers
-- Multilingual support
-- AI-powered application assistance
-- Predictive renewal risk analysis
-- Mobile application
-- Advanced scholarship analytics
+**2. Frontend** (http://localhost:3000)
 
----
+```bash
+cd frontend
+cp .env.example .env.local
+npm install
+npm run dev
+```
 
-## 📂 Project Status
+## Checks
 
-🚧 **Currently under development**
+```bash
+cd backend && ./mvnw test           # backend unit tests
+cd frontend && npm run lint         # frontend lint
+cd frontend && npm run build        # production build
+```
 
-ScholarMate is being developed as a college Major Project. The current implementation focuses on the frontend experience, including login, signup, and the student profile workflow. Additional modules, backend services, AI matching, notifications, and deployment will be developed in upcoming phases.
+## Team
 
----
+| Name | Enrolment number |
+| --- | --- |
+| Aparna Singh | 0002CB231013 |
+| Astha Dubey | 0002CB231017 |
+| Pooja Singh | 0002CB231052 |
+| Shristi Tamrakar | 0002CB231066 |
 
-## 🌐 Repository Visibility
+Guide: Mr. Gajendra Kumar Ahirwar. Co-guide: Mr. Vivek Sharma.
 
-This is a **public GitHub repository** created for academic collaboration and project progress tracking.
+## Contributing
 
----
-
-## 🤝 Team Collaboration
-
-This repository is maintained through a shared GitHub workflow. Team members can work on separate branches, submit pull requests, review changes, and merge approved updates into the main branch.
-
----
-
-## 📄 Project Documentation
-
-This repository contains the source code, project documentation, implementation details, and future updates related to ScholarMate.
-
----
-
-## ⭐ Project Vision
-
-To make scholarship discovery and management smarter, simpler, and more accessible by helping students find the right opportunities and stay informed throughout the scholarship lifecycle.
+Work on a branch named after the change (for example `feature/eligibility-engine`), open a pull request into `main`, and get one review before merging. Never commit `.env` files or real student data.
