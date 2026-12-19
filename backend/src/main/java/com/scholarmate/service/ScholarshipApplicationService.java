@@ -5,6 +5,8 @@ import com.scholarmate.dto.ChecklistUpdateRequest;
 import com.scholarmate.dto.CreateApplicationRequest;
 import com.scholarmate.dto.UpdateApplicationRequest;
 import com.scholarmate.entity.ApplicationStatus;
+import com.scholarmate.entity.NotificationType;
+import com.scholarmate.notifications.NotificationService;
 import com.scholarmate.entity.ScholarshipApplication;
 import com.scholarmate.entity.StudentDocument;
 import com.scholarmate.entity.StudentProfile;
@@ -37,6 +39,8 @@ public class ScholarshipApplicationService {
     private final StudentProfileService profiles;
     private final ScholarshipService scholarships;
     private final UserRepository users;
+    private final RenewalService renewals;
+    private final NotificationService notifications;
     private final Clock clock;
 
     public ScholarshipApplicationService(ScholarshipApplicationRepository repository,
@@ -44,12 +48,16 @@ public class ScholarshipApplicationService {
                                          StudentProfileService profiles,
                                          ScholarshipService scholarships,
                                          UserRepository users,
+                                         RenewalService renewals,
+                                         NotificationService notifications,
                                          Clock clock) {
         this.repository = repository;
         this.documents = documents;
         this.profiles = profiles;
         this.scholarships = scholarships;
         this.users = users;
+        this.renewals = renewals;
+        this.notifications = notifications;
         this.clock = clock;
     }
 
@@ -83,7 +91,9 @@ public class ScholarshipApplicationService {
         if (request.appliedOn() != null && request.appliedOn().isAfter(scholarships.today())) {
             throw new BadRequestException("appliedOn", "The date you applied can't be in the future.");
         }
+        ApplicationStatus before = application.getStatus();
         application.changeStatus(request.status(), student.getUser(), clock.instant());
+        renewals.onStatusChange(application, before, request.status());
         application.setAppliedOn(request.appliedOn());
         application.setReferenceNumber(blankToNull(request.referenceNumber()));
         application.setNotes(blankToNull(request.notes()));
@@ -119,7 +129,18 @@ public class ScholarshipApplicationService {
         ScholarshipApplication application = repository.findById(applicationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Application not found."));
         User admin = users.findByEmail(adminEmail).orElse(null);
+        ApplicationStatus before = application.getStatus();
         application.changeStatus(status, admin, clock.instant());
+        renewals.onStatusChange(application, before, status);
+        if (before != status) {
+            String title = application.getScholarship().getTitle();
+            notifications.notify(application.getStudent().getUser(), NotificationType.STATUS,
+                    "status:" + application.getId() + ":" + clock.millis(),
+                    "Application update: " + ApplicationResponse.statusLabel(status),
+                    "Your application for " + title + " is now marked \"" + ApplicationResponse.statusLabel(status)
+                            + "\" by the ScholarMate team.",
+                    "/applications");
+        }
         return toResponse(repository.saveAndFlush(application), application.getStudent().getId());
     }
 

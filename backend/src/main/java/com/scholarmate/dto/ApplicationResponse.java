@@ -57,4 +57,16 @@ public record ApplicationResponse(
         String by = c.getChangedBy() == null ? null : c.getChangedBy().getRole() == Role.ADMIN ? "ADMIN" : "STUDENT";
         return new Change(c.getFromStatus(), c.getToStatus(), by, c.getChangedAt());
     }
+
+    /** The status in words, as the app shows it. */
+    public static String statusLabel(ApplicationStatus status) {
+        return switch (status) {
+            case PLANNED -> "Planning to apply";
+            case APPLIED -> "Applied";
+            case UNDER_REVIEW -> "Under review";
+            case AWARDED -> "Awarded";
+            case NOT_SELECTED -> "Not selected";
+            case WITHDRAWN -> "Withdrawn";
+        };
+    }
 }

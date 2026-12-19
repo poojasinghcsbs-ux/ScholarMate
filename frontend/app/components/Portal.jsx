@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
+import { useUnreadCount } from "../lib/notifications";
 import { clearSession, useSession } from "../lib/session";
 const links = [
   ["⌂", "Dashboard", "/dashboard"],
@@ -29,6 +30,8 @@ export function useStudent() {
 }
 export default function Portal({ children, active = "Dashboard" }) {
   const { ready, student, signedIn } = useStudent();
+  const unread = useUnreadCount();
+  const unreadLabel = unread > 99 ? "99+" : String(unread);
   const logout = () => {
     clearSession();
     window.location.href = "/login";
@@ -47,7 +50,9 @@ export default function Portal({ children, active = "Dashboard" }) {
             <Link className={active === label ? "active" : ""} href={href} key={href}>
               <i>{icon}</i>
               {label}
-              {label === "Notifications" && signedIn && <em>0</em>}
+              {label === "Notifications" && unread > 0 && (
+                <em aria-label={`${unread} unread`}>{unreadLabel}</em>
+              )}
             </Link>
           ))}
         </nav>
@@ -65,8 +70,12 @@ export default function Portal({ children, active = "Dashboard" }) {
           <Link href="/scholarships" className="search">
             ⌕ <span>Search scholarships, providers, or keywords...</span>
           </Link>
-          <Link className="notification" href="/notifications">
-            ♧{signedIn && <b>0</b>}
+          <Link
+            className="notification"
+            href="/notifications"
+            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+          >
+            ♧{unread > 0 && <b>{unreadLabel}</b>}
           </Link>
           <img src={student.photo || fallback} alt="" />
           <span className="top-student">

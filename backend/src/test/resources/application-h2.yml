@@ -15,3 +15,6 @@ app:
   documents:
     # Throwaway folder, like the in-memory database.
     dir: ${java.io.tmpdir}/scholarmate-h2-documents
+  reminders:
+    # Tests run the job themselves, with a date they choose.
+    enabled: false

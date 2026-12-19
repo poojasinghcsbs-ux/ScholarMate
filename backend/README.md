@@ -39,7 +39,13 @@ This starts the same API on an in-memory database (H2) with a development-only J
 Tables are created and changed only by the SQL files in `src/main/resources/db/migration` (`V1__initial_schema.sql`, then `V2__...`, and so on). Flyway runs new files at startup and records them in `flyway_schema_history`. Hibernate only checks that the entities match the tables, and the API stops at startup if they don't.
 
 - To change a table, add a new migration file. Never edit one that is already on `main`.
-- `V1` creates the tables, `V2` adds scholarship rules and documents, `V3` loads the 61 verified scholarships (2026-27), each with the official source it was checked against, `V4` adds application tracking, status history, checklists and the document locker.
+- `V1` creates the tables, `V2` adds scholarship rules and documents, `V3` loads the 61 verified scholarships (2026-27), each with the official source it was checked against, `V4` adds application tracking, status history, checklists and the document locker, `V5` adds notifications, email settings and renewals.
+
+### Reminders and email
+
+A daily job (8 am India time, and a minute after each start so a missed day is caught up) creates deadline reminders, new-match alerts and renewal reminders. Each notification has a key that is unique per user in the database, so running the job twice never sends anything twice.
+
+Email goes through [Resend](https://resend.com). Set `RESEND_API_KEY` and `EMAIL_FROM` (an address on a domain verified in Resend) to switch it on; `FRONTEND_URL` is used for links in emails. Without a key nothing is emailed and notifications still appear in the app. `REMINDERS_ENABLED=false` turns the job off, for example on a second server; `REMINDERS_CRON` changes when it runs.
 
 ### Uploaded documents
 
@@ -111,6 +117,13 @@ With an `Authorization` header, every scholarship in the list and details also c
 | DELETE      | `/api/students/me/documents/{id}`                                            | Delete a document (its checklist items become not ready)                                          |
 | POST        | `/api/students/me/documents/{id}/link`                                       | A link that opens the document for 5 minutes                                                      |
 | GET         | `/api/documents/{id}/file?expires=&signature=`                               | Open a document (no login; the signed link is the permission)                                     |
+| GET         | `/api/notifications`                                                         | My latest 50 notifications                                                                        |
+| GET         | `/api/notifications/unread-count`                                            | `{unread}`                                                                                        |
+| POST        | `/api/notifications/{id}/read`, `/api/notifications/read-all`                | Mark read                                                                                         |
+| GET, PUT    | `/api/notifications/settings`                                                | Email settings; `emailAvailable` says whether this server sends email                             |
+| GET         | `/api/students/me/renewals`                                                  | Renewals of my awarded scholarships                                                               |
+| POST        | `/api/students/me/renewals/{id}/renewed`, `/{id}/stop`                       | "I've renewed it" (`{renewedOn}`) adds next year; stop ends reminders                             |
+| POST        | `/api/admin/reminders/run`                                                   | Run the daily job now (admin only)                                                                |
 | PATCH       | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                                                       |
 | GET         | `/api/students/me/dashboard`                                                 | Dashboard summary                                                                                 |
 | GET         | `/api/students/me/recommendations`                                           | Scholarships that aren't closed, grouped: `eligible`, `maybe`, `almost` (missed by one number)    |

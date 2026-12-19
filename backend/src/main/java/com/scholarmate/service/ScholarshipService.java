@@ -143,7 +143,7 @@ public class ScholarshipService {
                 .orElseThrow(() -> new ResourceNotFoundException("Scholarship not found."));
     }
 
-    LocalDate today() {
+    public LocalDate today() {
         return LocalDate.now(clock.withZone(INDIA));
     }
 

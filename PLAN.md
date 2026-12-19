@@ -143,15 +143,17 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Status history table: every change records from, to, who (student or admin) and when. Migration `V4` converts existing applications and gives each its first history row (checked on MySQL 8.4).
 - [ ] In-app application (statement, submit only when eligible): not built. None of the 61 scholarships accept applications through ScholarMate; all are applied for on official portals, so a Submit button would mislead students. Revisit in phase 6 if providers can list scholarships that accept applications here.
 
-### Phase 5: reminders, notifications and renewals
+### Phase 5: reminders, notifications and renewals (done, branch `features`)
 
-- `notifications` table and API: list, unread count, mark read.
-- Daily scheduled job:
-  - deadline reminders at 30, 7 and 1 days, never sent twice, with catch-up after a missed day;
-  - new-match alerts;
-  - renewal reminders.
-- Email through Resend with plain HTML templates; per-student email settings.
-- Approving a renewable scholarship starts its renewal cycle; "I've renewed it" moves it to next year.
+- [x] `notifications` table and API: list, unread count (badge in the sidebar and top bar), mark one or all read.
+- [x] Daily job at 8 am India time, and a minute after start-up to catch up:
+  - deadline reminders at 30, 7 and 1 days for applications still to be made; each has a key that is unique per student, so nothing is sent twice, and after a missed day only the latest reminder goes out;
+  - new-match alerts: one notification listing scholarships the student newly qualifies for (never ones already announced or tracked);
+  - renewal reminders a month and a week before, and once when overdue.
+- [x] Email through Resend with a plain HTML template (text escaped), sent after the change is saved; failures are retried by the next run for two days. Four email settings per student. Without `RESEND_API_KEY` nothing is emailed and the app still works.
+- [x] Marking a renewable scholarship Awarded starts its renewals (due date estimated a year after its last date); "I've renewed it" adds next year; "Stop renewing" ends reminders. Undoing an award removes renewals not yet done.
+- [x] A status change by an admin notifies the student. Admins can run the daily job by hand (`POST /api/admin/reminders/run`).
+- [x] Pages: Notifications, Deadlines (applications, renewals and matches closing soon, in date order), Renewal Tracking, Settings.
 
 ### Phase 6: admin area
 

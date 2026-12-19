@@ -46,6 +46,19 @@ public class User {
     private int failedLoginAttempts;
 
     /** Logins are refused until this moment after too many wrong passwords. */
+    // What the student gets by email; in-app notifications are always on.
+    @Column(name = "email_deadline_reminders", nullable = false)
+    private boolean emailDeadlineReminders = true;
+
+    @Column(name = "email_new_matches", nullable = false)
+    private boolean emailNewMatches = true;
+
+    @Column(name = "email_renewal_reminders", nullable = false)
+    private boolean emailRenewalReminders = true;
+
+    @Column(name = "email_status_updates", nullable = false)
+    private boolean emailStatusUpdates = true;
+
     @Column(name = "locked_until")
     private Instant lockedUntil;
 
@@ -132,5 +145,24 @@ public class User {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isEmailDeadlineReminders() { return emailDeadlineReminders; }
+    public void setEmailDeadlineReminders(boolean value) { this.emailDeadlineReminders = value; }
+    public boolean isEmailNewMatches() { return emailNewMatches; }
+    public void setEmailNewMatches(boolean value) { this.emailNewMatches = value; }
+    public boolean isEmailRenewalReminders() { return emailRenewalReminders; }
+    public void setEmailRenewalReminders(boolean value) { this.emailRenewalReminders = value; }
+    public boolean isEmailStatusUpdates() { return emailStatusUpdates; }
+    public void setEmailStatusUpdates(boolean value) { this.emailStatusUpdates = value; }
+
+    /** Whether the student wants this kind of notification by email. */
+    public boolean wantsEmail(NotificationType type) {
+        return switch (type) {
+            case DEADLINE -> emailDeadlineReminders;
+            case NEW_MATCH -> emailNewMatches;
+            case RENEWAL -> emailRenewalReminders;
+            case STATUS -> emailStatusUpdates;
+        };
     }
 }

@@ -47,3 +47,14 @@ app:
     # No default on purpose: the app refuses to start without a strong secret.
     secret: ${JWT_SECRET:}
     expiration-ms: ${JWT_EXPIRATION_MS:86400000}
+  # Link back to the app in emails.
+  frontend-url: ${FRONTEND_URL:http://localhost:3000}
+  email:
+    # Without a Resend key nothing is emailed; notifications still appear in the app.
+    resend-api-key: ${RESEND_API_KEY:}
+    # Sender on a domain verified in Resend, e.g. "ScholarMate <alerts@your-domain>".
+    from: ${EMAIL_FROM:}
+  reminders:
+    # The daily job: deadline reminders, new-match alerts, renewal reminders.
+    enabled: ${REMINDERS_ENABLED:true}
+    cron: ${REMINDERS_CRON:0 0 8 * * *}
