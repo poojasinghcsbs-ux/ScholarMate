@@ -32,9 +32,5 @@
     "jsdom": "^29.1.1",
     "prettier": "^3.10.3",
     "vitest": "^5.1.2"
-  },
-  "optionalDependencies": {
-    "@rolldown/binding-linux-x64-gnu": "1.5.1",
-    "@rolldown/binding-win32-x64-msvc": "1.5.1"
   }
 }

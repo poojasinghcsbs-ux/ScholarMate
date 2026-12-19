@@ -40,7 +40,7 @@ If something else already uses port 8080 on your computer, start the backend on 
 
 `e2e/student-journey.spec.mjs` follows one student in a real browser: sign up, fill the profile, see recommendations, track a scholarship and mark it applied, an admin marks it awarded, and the student is notified; then it checks a student can't use the admin area. Run `npx playwright install chromium` once. `npm run test:e2e` builds the frontend and starts it on port 3100, and starts the API on port 8086 with an in-memory database. Locally it can reuse an API you started yourself on 8086, if you started it with `DEV_ADMIN_PASSWORD` equal to `E2E_ADMIN_PASSWORD`.
 
-The Vitest bundler needs a binary for each platform; the Windows and Linux ones are listed under `optionalDependencies` because npm otherwise leaves them out of the lockfile.
+Install with `npm ci`. `package-lock.json` lists the native binaries for every platform (the bundler, CSS tools), which CI on Linux needs; `npm install` on top of an existing `node_modules` can drop them because of an npm bug, so if the lockfile loses `@rolldown/binding-linux-x64-gnu`, regenerate it from scratch.
 
 ## Layout
 
