@@ -135,12 +135,13 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Signed in, the scholarship list and details carry the student's match; the list can keep only eligible ones and sort by best match.
 - [x] Pages: Recommendations and Dashboard rebuilt on the API; Eligibility tab shows each rule ticked or crossed with the reason. Placeholder scholarship data removed.
 
-### Phase 4: applications and documents
+### Phase 4: applications and documents (done, branch `features`)
 
-- Track an outside application (link, applied date, status, notes) or apply in the app.
-- In-app application: statement (minimum length), required documents, submit only when every must-meet rule passes and the deadline is open.
-- Upload checks: file type read from the bytes, 5 MB limit, private storage, links that expire after a few minutes.
-- Status history table, so every change records who and when.
+- [x] Track an application made on the official portal: status (planning, applied, under review, awarded, not selected, withdrawn), date applied, the portal's application number, notes. Stop tracking removes it.
+- [x] Each application gets a checklist copied from its scholarship's required documents; the student ticks items or attaches a document from their locker.
+- [x] Document locker. Upload checks: file type read from the bytes (PDF, JPG, PNG only), 5 MB limit, at most 25 files, random file names in a private folder, opened only through signed links that expire after 5 minutes.
+- [x] Status history table: every change records from, to, who (student or admin) and when. Migration `V4` converts existing applications and gives each its first history row (checked on MySQL 8.4).
+- [ ] In-app application (statement, submit only when eligible): not built. None of the 61 scholarships accept applications through ScholarMate; all are applied for on official portals, so a Submit button would mislead students. Revisit in phase 6 if providers can list scholarships that accept applications here.
 
 ### Phase 5: reminders, notifications and renewals
 
@@ -155,7 +156,7 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 ### Phase 6: admin area
 
 - Scholarship create, edit and close, with the rule editor and validation (rules must use known fields and operators).
-- Review queue: eligibility snapshot, statement, documents, decision with a message to the student.
+- Review queue: eligibility snapshot, statement, documents, decision with a message to the student. (Needs in-app applications first; see phase 4.)
 - Analytics:
   - students and profile completion;
   - applications by status, approval rate, amount awarded;

@@ -97,7 +97,7 @@ export default function Dashboard() {
               <Link className="panel stat-card" href="/applications">
                 <b>{dashboard.totalApplications}</b>
                 <span>
-                  Tracked<small>in My Applications</small>
+                  Tracked<small>{dashboard.appliedApplications} applied</small>
                 </span>
               </Link>
               <Link className="panel stat-card" href="/profile">
@@ -131,13 +131,13 @@ export default function Dashboard() {
                   </div>
                 )}
                 <div className="section-head">
-                  <h2>Your tracked deadlines</h2>
+                  <h2>Still to apply</h2>
                   <Link href="/applications">View All →</Link>
                 </div>
                 {dashboard.upcomingDeadlines.length ? (
                   <div>
                     {dashboard.upcomingDeadlines.map((d) => (
-                      <article className="panel list-line" key={`${d.scholarshipId}-${d.deadline}`}>
+                      <article className="panel list-line" key={d.applicationId}>
                         <i aria-hidden="true">▣</i>
                         <span>
                           <b>{d.scholarshipTitle}</b>
@@ -149,7 +149,7 @@ export default function Dashboard() {
                   </div>
                 ) : (
                   <div className="empty">
-                    Scholarships you track in My Applications show their last dates here.
+                    Scholarships you plan to apply for show their last dates here.
                   </div>
                 )}
               </section>

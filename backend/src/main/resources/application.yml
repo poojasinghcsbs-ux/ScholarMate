@@ -21,17 +21,28 @@ spring:
           time_zone: UTC
   flyway:
     locations: classpath:db/migration
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
 
 server:
   port: ${PORT:8080}
   # Set to "framework" when running behind a proxy (Render, nginx) so the client IP used for
   # login limits comes from X-Forwarded-For. Leave "none" otherwise: the header can be faked.
   forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  tomcat:
+    # Read a little past the upload limit, so a too-large file gets a proper "at most 5 MB" reply.
+    max-swallow-size: 10MB
 
 app:
   cors:
     # Comma-separated list of frontend origins allowed to call the API.
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000}
+  documents:
+    # Folder for uploaded documents. Keep it outside the project and back it up; on hosts with a
+    # temporary disk (Render's free plan) use a mounted disk, or files are lost on restart.
+    dir: ${DOCUMENTS_DIR:./data/documents}
   jwt:
     # No default on purpose: the app refuses to start without a strong secret.
     secret: ${JWT_SECRET:}

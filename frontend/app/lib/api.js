@@ -19,7 +19,8 @@ export const clearAuth = clearSession;
 export async function apiRequest(path, options = {}) {
   const token = getAuthToken();
   const headers = new Headers(options.headers || {});
-  if (options.body && !headers.has("Content-Type")) {
+  // FormData (file uploads) sets its own multipart Content-Type with the boundary.
+  if (options.body && !(options.body instanceof FormData) && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
   if (token) headers.set("Authorization", `Bearer ${token}`);

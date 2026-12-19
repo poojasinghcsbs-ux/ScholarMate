@@ -39,7 +39,12 @@ This starts the same API on an in-memory database (H2) with a development-only J
 Tables are created and changed only by the SQL files in `src/main/resources/db/migration` (`V1__initial_schema.sql`, then `V2__...`, and so on). Flyway runs new files at startup and records them in `flyway_schema_history`. Hibernate only checks that the entities match the tables, and the API stops at startup if they don't.
 
 - To change a table, add a new migration file. Never edit one that is already on `main`.
-- `V1` creates the tables, `V2` adds scholarship rules and documents, `V3` loads the 61 verified scholarships (2026-27), each with the official source it was checked against.
+- `V1` creates the tables, `V2` adds scholarship rules and documents, `V3` loads the 61 verified scholarships (2026-27), each with the official source it was checked against, `V4` adds application tracking, status history, checklists and the document locker.
+
+### Uploaded documents
+
+Students' documents are saved in the folder set by `DOCUMENTS_DIR` (default `./data/documents`, which git ignores). Files get random names; the original name is kept only in the database. Keep the folder out of any web server's reach and back it up with the database. On a host whose disk is wiped on restart (Render's free plan), mount a persistent disk and point `DOCUMENTS_DIR` at it, or uploads are lost.
+
 - **If you ran the API before Phase 1**, your local database was made by Hibernate and Flyway will refuse it. Drop it once, and it is recreated on the next start: `DROP DATABASE scholarmate;`
 
 ## Accounts and roles
@@ -91,18 +96,24 @@ Scholarship filters: `level` (`CLASS_11_12`, `DIPLOMA`, `UNDERGRADUATE`, `POSTGR
 
 With an `Authorization` header, every scholarship in the list and details also carries `match`: the student's `status` (`ELIGIBLE`, `MAYBE`, `NOT_ELIGIBLE`), `score` (0-100), `toConfirm` (the "only for" condition, if any) and `checks`, one per rule, each `MET`, `NOT_MET` or `UNKNOWN` with the student's value and the reason. The rules are checked by `eligibility/EligibilityEngine`.
 
-| Method    | Path                                                                         | Purpose                                                                                        |
-| --------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| POST      | `/api/auth/signup`                                                           | Create a student account                                                                       |
-| POST      | `/api/auth/login`                                                            | Log in and receive a token                                                                     |
-| GET       | `/api/auth/me`                                                               | The logged-in user                                                                             |
-| GET, PUT  | `/api/students/me/profile`                                                   | Read or save the logged-in student's profile                                                   |
-| GET       | `/api/scholarships?q=&level=&category=&state=&providerType=&openOnly=&sort=` | Search scholarships (no login needed)                                                          |
-| GET       | `/api/scholarships/{slug}`                                                   | One scholarship with its rules and documents (no login needed)                                 |
-| POST, GET | `/api/students/me/applications`                                              | Apply, or list my applications                                                                 |
-| PATCH     | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                                                    |
-| GET       | `/api/students/me/dashboard`                                                 | Dashboard summary                                                                              |
-| GET       | `/api/students/me/recommendations`                                           | Scholarships that aren't closed, grouped: `eligible`, `maybe`, `almost` (missed by one number) |
+| Method      | Path                                                                         | Purpose                                                                                           |
+| ----------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
+| POST        | `/api/auth/signup`                                                           | Create a student account                                                                          |
+| POST        | `/api/auth/login`                                                            | Log in and receive a token                                                                        |
+| GET         | `/api/auth/me`                                                               | The logged-in user                                                                                |
+| GET, PUT    | `/api/students/me/profile`                                                   | Read or save the logged-in student's profile                                                      |
+| GET         | `/api/scholarships?q=&level=&category=&state=&providerType=&openOnly=&sort=` | Search scholarships (no login needed)                                                             |
+| GET         | `/api/scholarships/{slug}`                                                   | One scholarship with its rules and documents (no login needed)                                    |
+| POST, GET   | `/api/students/me/applications`                                              | Track a scholarship (`{scholarshipId}`), or list mine with checklists and history                 |
+| PUT, DELETE | `/api/students/me/applications/{id}`                                         | Update status, date applied, application number, notes; or stop tracking                          |
+| PUT         | `/api/students/me/applications/{id}/checklist/{position}`                    | Tick a document (`{ready, documentId}`)                                                           |
+| GET, POST   | `/api/students/me/documents`                                                 | List my documents, or upload one (multipart `file`, optional `title`): PDF, JPG or PNG up to 5 MB |
+| DELETE      | `/api/students/me/documents/{id}`                                            | Delete a document (its checklist items become not ready)                                          |
+| POST        | `/api/students/me/documents/{id}/link`                                       | A link that opens the document for 5 minutes                                                      |
+| GET         | `/api/documents/{id}/file?expires=&signature=`                               | Open a document (no login; the signed link is the permission)                                     |
+| PATCH       | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                                                       |
+| GET         | `/api/students/me/dashboard`                                                 | Dashboard summary                                                                                 |
+| GET         | `/api/students/me/recommendations`                                           | Scholarships that aren't closed, grouped: `eligible`, `maybe`, `almost` (missed by one number)    |
 
 Student routes all use `/me`: the student is taken from the token, never from an id in the URL, so no student can reach another's data.
 

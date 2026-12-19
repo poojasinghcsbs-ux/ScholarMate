@@ -78,3 +78,44 @@ export function matchLine(match, { showHint = false } = {}) {
       return `✗ Needs: ${failed[0].label}${failed.length > 1 ? ` (+${failed.length - 1} more)` : ""}`;
   }
 }
+
+export const APPLICATION_STATUSES = [
+  ["PLANNED", "Planning to apply"],
+  ["APPLIED", "Applied"],
+  ["UNDER_REVIEW", "Under review"],
+  ["AWARDED", "Awarded"],
+  ["NOT_SELECTED", "Not selected"],
+  ["WITHDRAWN", "Withdrawn"],
+];
+
+/** Groups for the filter on My Applications. */
+export const APPLICATION_GROUPS = [
+  ["ALL", "All", () => true],
+  ["TO_APPLY", "To apply", (a) => a.status === "PLANNED"],
+  ["IN_PROGRESS", "Applied", (a) => a.status === "APPLIED" || a.status === "UNDER_REVIEW"],
+  ["DONE", "Results", (a) => ["AWARDED", "NOT_SELECTED", "WITHDRAWN"].includes(a.status)],
+];
+
+const dateTimeFormat = new Intl.DateTimeFormat("en-IN", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+});
+
+/** An instant from the API ("2026-12-19T10:05:00Z") in the student's own time. */
+export function formatDateTime(instant) {
+  return instant ? dateTimeFormat.format(new Date(instant)) : "";
+}
+
+export function formatSize(bytes) {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/** Today's date in India as yyyy-mm-dd, for date inputs. */
+export function todayInIndia() {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date());
+}

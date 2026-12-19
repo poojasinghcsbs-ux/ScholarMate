@@ -12,3 +12,6 @@ app:
   jwt:
     # Development-only key. Real deployments set JWT_SECRET.
     secret: ZGV2ZWxvcG1lbnQtb25seS1rZXktbm90LWZvci1wcm9kdWN0aW9uLTAxMjM0NTY3
+  documents:
+    # Throwaway folder, like the in-memory database.
+    dir: ${java.io.tmpdir}/scholarmate-h2-documents

@@ -42,3 +42,5 @@ public/assets/    images
 ```
 
 Find Scholarships, scholarship details, Recommendations and the Dashboard all load the 61 verified scholarships from the API. For a signed-in student each scholarship carries their match, worked out by the backend's eligibility engine; the pages only display it (`app/lib/labels.js` has the wording).
+
+My Applications (`app/applications`) tracks applications made on official portals, with a document checklist and status history per application (`components/ApplicationCard.jsx`), and a second tab for the document locker (`components/DocumentLocker.jsx`). Documents open through short-lived links from the API (`lib/documents.js`).

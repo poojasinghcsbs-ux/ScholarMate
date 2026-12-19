@@ -8,6 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 @Service
 public class DashboardService {
@@ -29,23 +30,21 @@ public class DashboardService {
     @Transactional(readOnly = true)
     public DashboardResponse getForEmail(String email) {
         Long studentId = students.findByEmail(email).getId();
-        var deadlines = applications
-                .findByStudentIdAndScholarshipDeadlineGreaterThanEqualOrderByScholarshipDeadlineAsc(
-                        studentId, LocalDate.now(clock.withZone(ScholarshipService.INDIA)))
+        LocalDate today = LocalDate.now(clock.withZone(ScholarshipService.INDIA));
+        var stillToApply = applications
+                .findByStudentIdAndStatusAndScholarshipDeadlineGreaterThanEqualOrderByScholarshipDeadlineAsc(
+                        studentId, ApplicationStatus.PLANNED, today)
                 .stream()
                 .limit(UPCOMING_LIMIT)
-                .map(application -> new DashboardResponse.UpcomingDeadline(
-                        application.getScholarship().getId(),
-                        application.getScholarship().getTitle(),
-                        application.getScholarship().getDeadline(),
-                        application.getStatus().name()))
+                .map(a -> new DashboardResponse.UpcomingDeadline(a.getId(), a.getScholarship().getId(),
+                        a.getScholarship().getTitle(), a.getScholarship().getDeadline()))
                 .toList();
         return new DashboardResponse(
                 applications.countByStudentId(studentId),
-                applications.countByStudentIdAndStatus(studentId, ApplicationStatus.PENDING),
-                applications.countByStudentIdAndStatus(studentId, ApplicationStatus.SUBMITTED),
-                applications.countByStudentIdAndStatus(studentId, ApplicationStatus.APPROVED),
-                applications.countByStudentIdAndStatus(studentId, ApplicationStatus.REJECTED),
-                deadlines);
+                applications.countByStudentIdAndStatusIn(studentId, List.of(ApplicationStatus.PLANNED)),
+                applications.countByStudentIdAndStatusIn(studentId,
+                        List.of(ApplicationStatus.APPLIED, ApplicationStatus.UNDER_REVIEW)),
+                applications.countByStudentIdAndStatusIn(studentId, List.of(ApplicationStatus.AWARDED)),
+                stillToApply);
     }
 }

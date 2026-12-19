@@ -3,8 +3,12 @@ package com.scholarmate.dto;
 import java.time.LocalDate;
 import java.util.List;
 
-public record DashboardResponse(long totalApplications, long pendingApplications, long submittedApplications,
-                                long approvedApplications, long rejectedApplications,
-                                List<UpcomingDeadline> upcomingDeadlines) {
-    public record UpcomingDeadline(Long scholarshipId, String scholarshipTitle, LocalDate deadline, String status) { }
+/**
+ * Counts of the student's tracked applications, and the ones still to apply for whose last date
+ * hasn't passed, closest first.
+ */
+public record DashboardResponse(long totalApplications, long plannedApplications, long appliedApplications,
+                                long awardedApplications, List<UpcomingDeadline> upcomingDeadlines) {
+    public record UpcomingDeadline(Long applicationId, Long scholarshipId, String scholarshipTitle, LocalDate deadline) {
+    }
 }

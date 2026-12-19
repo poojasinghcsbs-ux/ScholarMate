@@ -95,7 +95,7 @@ class AuthFlowIntegrationTest {
         mvc.perform(patch("/api/applications/1/status")
                         .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"status\":\"APPROVED\"}"))
+                        .content("{\"status\":\"AWARDED\"}"))
                 .andExpect(status().isForbidden());
     }
 

@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/signup", "/api/auth/login").permitAll()
                         // Anyone may browse scholarships; applying needs an account.
                         .requestMatchers(HttpMethod.GET, "/api/scholarships", "/api/scholarships/**").permitAll()
+                        // Checked by its signed link instead of a login token.
+                        .requestMatchers(HttpMethod.GET, "/api/documents/*/file").permitAll()
                         .anyRequest().authenticated()
                 )
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

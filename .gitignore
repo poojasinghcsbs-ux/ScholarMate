@@ -25,3 +25,6 @@ Thumbs.db
 
 # Written by `next dev` (Next.js 16) for AI coding tools; not part of the project
 frontend/AGENTS.md
+
+# Uploaded documents (local runs)
+backend/data/
