@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import AuthLayout from "../components/AuthLayout";
+import studyBg from "../../public/assets/study-bg.jpeg";
 import { FormField, PasswordField } from "../components/FormField";
 import { apiRequest } from "../lib/api";
 import { describeError } from "../lib/formErrors";
@@ -105,7 +106,7 @@ function LoginForm() {
 
 export default function Login() {
   return (
-    <AuthLayout image="/assets/study-bg.jpeg" headline="Every dream deserves a direction.">
+    <AuthLayout image={studyBg} title="Log in" headline="Every dream deserves a direction.">
       {/* useSearchParams needs a Suspense boundary for static rendering. */}
       <Suspense fallback={null}>
         <LoginForm />

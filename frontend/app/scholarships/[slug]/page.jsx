@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import banner from "../../../public/assets/scholarship-details-banner.jpeg";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -252,13 +254,13 @@ export default function ScholarshipDetails() {
   };
 
   return (
-    <Portal active="Find Scholarships">
+    <Portal active="Find Scholarships" title={s.title}>
       <div className="page">
         <p className="crumb">
           <Link href="/scholarships">← Find Scholarships</Link> › Scholarship Details
         </p>
         <section className="hero-banner">
-          <img src="/assets/scholarship-details-banner.jpeg" alt="" />
+          <Image src={banner} alt="" preload sizes="(max-width: 760px) 100vw, 80vw" />
           <div className="hero-content">
             <div className="badge-row">
               <span className={`status-badge ${s.status.toLowerCase()}`}>{statusText(s)}</span>

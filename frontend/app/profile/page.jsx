@@ -7,7 +7,7 @@ import { FormField } from "../components/FormField";
 import { apiRequest } from "../lib/api";
 import { describeError } from "../lib/formErrors";
 import { INDIAN_STATES, UNION_TERRITORIES } from "../lib/indianStates";
-import { saveProfileCopy, updateSessionUser, useSession } from "../lib/session";
+import { updateSessionUser, useSession } from "../lib/session";
 
 const STEPS = [
   {
@@ -90,21 +90,6 @@ function toRequest(form) {
 }
 
 // The shape older pages (dashboard, matches, settings) still read from the browser.
-function legacyCopy(data) {
-  return {
-    fullName: data.fullName,
-    email: data.email,
-    state: data.domicileState || "",
-    domicile: data.domicileState || "",
-    education: data.educationLevel || "",
-    course: data.course || "",
-    institution: data.institution || "",
-    grade: String(data.cgpa ?? data.class12Percentage ?? ""),
-    familyIncome: String(data.annualFamilyIncome ?? ""),
-    category: data.category || "",
-  };
-}
-
 function rupees(value) {
   const n = Number(value);
   return value !== "" && Number.isFinite(n) && n >= 0 ? `₹${n.toLocaleString("en-IN")} a year` : "";
@@ -135,7 +120,6 @@ function ProfileForm() {
         if (!active) return;
         setForm(toForm(data));
         setProgress({ completed: data.completedFields, total: data.totalFields });
-        saveProfileCopy(legacyCopy(data));
       })
       .catch((error) => active && setMessage(error.message))
       .finally(() => active && setLoading(false));
@@ -168,7 +152,6 @@ function ProfileForm() {
       setForm(toForm(data));
       setProgress({ completed: data.completedFields, total: data.totalFields });
       setErrors({});
-      saveProfileCopy(legacyCopy(data));
       updateSessionUser({ fullName: data.fullName });
       if (step < STEPS.length - 1) {
         setStep(step + 1);

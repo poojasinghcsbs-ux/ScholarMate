@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import banner from "../../public/assets/explore-banner.jpeg";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -86,7 +88,7 @@ function ScholarshipList() {
   return (
     <>
       <section className="hero-banner">
-        <img src="/assets/explore-banner.jpeg" alt="" />
+        <Image src={banner} alt="" preload sizes="(max-width: 760px) 100vw, 80vw" />
         <div className="hero-content">
           <h1>Explore Scholarships</h1>
           <p>

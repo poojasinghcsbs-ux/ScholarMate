@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useMemo } from "react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import sideArt from "../../public/assets/profile-sidebar.jpeg";
 import { isAdmin } from "../lib/admin";
 import { useUnreadCount } from "../lib/notifications";
 import { clearSession, useSession } from "../lib/session";
@@ -23,43 +25,46 @@ const adminLinks = [
   ["♧", "Notifications", "/notifications"],
   ["⚙", "Settings", "/settings"],
 ];
-const fallback =
-  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23dedde0'/%3E%3Ccircle cx='50' cy='38' r='18' fill='white'/%3E%3Cpath d='M15 92c5-25 20-37 35-37s30 12 35 37' fill='white'/%3E%3C/svg%3E";
-/**
- * The signed-in student for pages not yet moved to useSession(): the profile copy saved by the
- * Profile page, with the account name as a fallback.
- */
-export function useStudent() {
-  const { ready, signedIn, user, profile } = useSession();
-  const student = useMemo(
-    () => (signedIn ? { fullName: user.fullName, email: user.email, ...profile } : {}),
-    [signedIn, user, profile],
-  );
-  return { ready, student, signedIn };
+/** "Priya Test" → "PT", for the round avatar in the top bar. */
+function initials(name) {
+  const parts = (name || "").trim().split(/\s+/).filter(Boolean);
+  return (parts[0]?.[0] || "") + (parts.length > 1 ? parts[parts.length - 1][0] : "");
 }
-export default function Portal({ children, active = "Dashboard" }) {
-  const { ready, student, signedIn } = useStudent();
-  const { user } = useSession();
+
+/**
+ * The frame of every signed-in page: menu, top bar, and the page's browser-tab title
+ * ("title", or the menu label in "active").
+ */
+export default function Portal({ children, active = "Dashboard", title }) {
+  const router = useRouter();
+  const { ready, signedIn, user } = useSession();
   const admin = isAdmin(user);
   const unread = useUnreadCount();
   const unreadLabel = unread > 99 ? "99+" : String(unread);
   const logout = () => {
     clearSession();
-    window.location.href = "/login";
+    router.replace("/login");
   };
+  const name = ready && signedIn ? user.fullName : "";
   return (
     <div className="portal-shell">
+      <title>{`${title || active} · ScholarMate`}</title>
       <aside className="portal-sidebar">
         <Link className="portal-brand" href="/home">
-          <span>🎓</span>
+          <span aria-hidden="true">🎓</span>
           <b>
             ScholarMate<small>Learn Today, Lead Tomorrow</small>
           </b>
         </Link>
-        <nav>
+        <nav aria-label="Main">
           {(admin ? adminLinks : links).map(([icon, label, href]) => (
-            <Link className={active === label ? "active" : ""} href={href} key={href}>
-              <i>{icon}</i>
+            <Link
+              className={active === label ? "active" : ""}
+              aria-current={active === label ? "page" : undefined}
+              href={href}
+              key={href}
+            >
+              <i aria-hidden="true">{icon}</i>
               {label}
               {label === "Notifications" && unread > 0 && (
                 <em aria-label={`${unread} unread`}>{unreadLabel}</em>
@@ -67,32 +72,46 @@ export default function Portal({ children, active = "Dashboard" }) {
             </Link>
           ))}
         </nav>
-        <img
-          src="/assets/profile-sidebar.jpeg"
+        <Image
+          src={sideArt}
           className="side-art"
           alt="Small steps, big opportunities"
+          sizes="220px"
         />
-        <button className="logout" onClick={logout}>
-          ⇥ Logout
-        </button>
+        {signedIn && (
+          <button type="button" className="logout" onClick={logout}>
+            <span aria-hidden="true">⇥</span> Log out
+          </button>
+        )}
       </aside>
-      <main className="portal-main">
+      <main className="portal-main" id="main">
         <header className="portal-topbar">
           <Link href="/scholarships" className="search">
-            ⌕ <span>Search scholarships, providers, or keywords...</span>
+            <span aria-hidden="true">⌕</span>{" "}
+            <span>Search scholarships, providers, or keywords...</span>
           </Link>
-          <Link
-            className="notification"
-            href="/notifications"
-            aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
-          >
-            ♧{unread > 0 && <b>{unreadLabel}</b>}
-          </Link>
-          <img src={student.photo || fallback} alt="" />
+          {signedIn && (
+            <Link
+              className="notification"
+              href="/notifications"
+              aria-label={unread > 0 ? `Notifications, ${unread} unread` : "Notifications"}
+            >
+              <span aria-hidden="true">♧</span>
+              {unread > 0 && <b aria-hidden="true">{unreadLabel}</b>}
+            </Link>
+          )}
+          <span className="avatar" aria-hidden="true">
+            {initials(name) || "♙"}
+          </span>
           <span className="top-student">
-            <strong>{ready && signedIn ? student.fullName || "Student" : "Guest Student"}</strong>
+            <strong>{name || "Guest Student"}</strong>
             <small>{admin ? "Admin" : signedIn ? "Student" : "Browse scholarships"}</small>
           </span>
+          {ready && !signedIn && (
+            <Link href="/login" className="secondary top-login">
+              Log in
+            </Link>
+          )}
         </header>
         {children}
       </main>

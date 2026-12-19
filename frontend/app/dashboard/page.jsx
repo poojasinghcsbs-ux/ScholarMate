@@ -1,5 +1,7 @@
 "use client";
 
+import Image from "next/image";
+import banner from "../../public/assets/dashboard-banner.jpeg";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import Portal from "../components/Portal";
@@ -47,7 +49,7 @@ export default function Dashboard() {
     <Portal active="Dashboard">
       <div className="page">
         <section className="hero-banner">
-          <img src="/assets/dashboard-banner.jpeg" alt="" />
+          <Image src={banner} alt="" preload sizes="(max-width: 760px) 100vw, 80vw" />
           <div className="hero-content">
             <h1>
               {signedIn

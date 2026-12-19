@@ -21,7 +21,7 @@ If something else already uses port 8080 on your computer, start the backend on 
 
 ## Login session
 
-`app/lib/session.js` keeps the login token, its expiry and the user in the browser's localStorage, and `useSession()` gives pages `{ ready, signedIn, user, profile }`. When the API answers 401 the session is cleared and the student is sent to `/login`, then back to the page they were on.
+`app/lib/session.js` keeps the login token, its expiry and the user in the browser's localStorage, and `useSession()` gives pages `{ ready, signedIn, user, token }`. Nothing else is kept in the browser: the profile is always read from the API. When the API answers 401 the session is cleared and the student is sent to `/login`, then back to the page they were on.
 
 ## Scripts
 
@@ -48,3 +48,7 @@ My Applications (`app/applications`) tracks applications made on official portal
 Notifications, Deadlines, Renewal Tracking and Settings (email choices) use the Phase 5 API. The unread badge in the sidebar and top bar comes from `lib/notifications.js`, which refreshes every two minutes and whenever a page calls `notificationsChanged()`.
 
 The admin area (`app/admin`: Overview, Manage Scholarships with the editor in `components/ScholarshipForm.jsx`, Tracked Applications) is shown to accounts with the ADMIN role; `components/AdminPage.jsx` keeps everyone else out of its content, and the API checks the role on every call.
+
+## Accessibility
+
+Every input has a label, every button and link a name, and every page one `h1` and its own `<title>` (set inside the page; React moves it into the head). The root layout has a "Skip to main content" link, and every control shows a focus outline. Text meets 4.5:1 contrast (3:1 for large text). Pages are checked at 375px wide: tables and tab bars scroll inside their own box rather than widening the page. Use `.visually-hidden` for text meant only for screen readers.

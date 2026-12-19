@@ -1,10 +1,15 @@
+import Image from "next/image";
 import Link from "next/link";
+import HomeSearch from "../components/HomeSearch";
+import hero from "../../public/assets/home-hero.jpeg";
+
 export default function Home() {
   return (
-    <main className="home">
+    <main className="home" id="main">
+      <title>ScholarMate · Find scholarships that match you</title>
       <nav className="home-nav">
         <Link className="portal-brand" href="/home">
-          <span>🎓</span>
+          <span aria-hidden="true">🎓</span>
           <b>
             ScholarMate<small>Learn Today, Lead Tomorrow</small>
           </b>
@@ -17,16 +22,12 @@ export default function Home() {
         </Link>
       </nav>
       <section className="landing-hero">
-        <img src="/assets/home-hero.jpeg" alt="Student on campus" />
+        <Image src={hero} alt="Student on campus" preload sizes="(max-width: 760px) 100vw, 50vw" />
         <div className="landing-copy">
           <small>EMPOWERING STUDENTS, ENABLING FUTURES</small>
           <h1>Find Scholarships That Match Your Dreams</h1>
           <p>Discover, apply and manage scholarship opportunities — all in one place.</p>
-          <div className="landing-search">
-            <span>⌕</span>
-            <input placeholder="Search scholarships (e.g. engineering, UG, government...)" />
-            <Link href="/scholarships">Search</Link>
-          </div>
+          <HomeSearch />
         </div>
       </section>
       <section className="how" id="how">
@@ -34,29 +35,29 @@ export default function Home() {
         <h2>How It Works</h2>
         <div className="steps">
           <article>
-            <i>♙</i>
+            <i aria-hidden="true">♙</i>
             <h3>Create Your Profile</h3>
             <p>Tell us about your academic background and interests.</p>
           </article>
           <article>
-            <i>⌕</i>
+            <i aria-hidden="true">⌕</i>
             <h3>Get Matched</h3>
             <p>Find scholarships that suit your journey.</p>
           </article>
           <article>
-            <i>▣</i>
+            <i aria-hidden="true">▣</i>
             <h3>Apply & Track</h3>
             <p>Keep every application in one place.</p>
           </article>
           <article>
-            <i>♧</i>
+            <i aria-hidden="true">♧</i>
             <h3>Renew on Time</h3>
             <p>Never miss an important deadline.</p>
           </article>
         </div>
       </section>
       <section className="footer-banner" id="about">
-        <i>💡</i>
+        <i aria-hidden="true">💡</i>
         <span>
           <b>Your future starts here</b>
           <small>Create your profile and unlock better scholarship opportunities.</small>

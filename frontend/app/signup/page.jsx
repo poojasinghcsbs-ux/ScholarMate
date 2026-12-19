@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import AuthLayout from "../components/AuthLayout";
+import signupBg from "../../public/assets/signup-background.jpeg";
 import { FormField, PasswordField } from "../components/FormField";
 import { apiRequest } from "../lib/api";
 import { describeError } from "../lib/formErrors";
@@ -79,7 +80,8 @@ export default function Signup() {
 
   return (
     <AuthLayout
-      image="/assets/signup-background.jpeg"
+      image={signupBg}
+      title="Create an account"
       headline={
         <>
           Small steps.

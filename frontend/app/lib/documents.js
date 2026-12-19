@@ -15,6 +15,8 @@ export async function openDocument(id) {
       tab.opener = null;
       tab.location.href = `${API_BASE_URL}${url}`;
     } else {
+      // The API's address, not a page of this app (the linter can't tell).
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = `${API_BASE_URL}${url}`;
     }
   } catch (error) {

@@ -1000,7 +1000,8 @@ a {
   .landing-copy h1 {
     font-size: 42px;
   }
-  .home-nav > a:not(.nav-cta) {
+  /* Keep the logo and "Login" on a phone; only the in-page links are dropped. */
+  .home-nav > a[href^="#"] {
     display: none;
   }
   .footer-banner {
@@ -1999,4 +2000,95 @@ button.danger {
   border-top: 1px solid #efe4e0;
   padding: 12px 0;
   z-index: 2;
+}
+
+/* Phase 7: accessibility pass */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  background: var(--wine);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip-link:focus {
+  top: 12px;
+}
+/* Every control shows where keyboard focus is. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+.landing-search:focus-within {
+  outline: 2px solid var(--wine);
+  outline-offset: 2px;
+}
+/* The brand on the dark login and signup picture: light text, so it can be read. */
+.auth-art .portal-brand b {
+  color: #fff;
+}
+.auth-art .portal-brand small {
+  color: #f6dfe2;
+}
+.auth-headline {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+  margin: 21px 0;
+}
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f1e3e0;
+  color: var(--wine);
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  font-size: 14px;
+  flex: none;
+}
+.top-login {
+  margin-left: 6px;
+  text-decoration: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* Keeps screen-reader-only text inside the scrolling table instead of widening the page. */
+.table-wrap {
+  position: relative;
+}
+@media (max-width: 760px) {
+  /* On a phone the text spans the whole banner, so the light fade covers all of it
+     and the banner grows to fit long scholarship names. */
+  .hero-banner {
+    height: auto;
+    min-height: 180px;
+  }
+  .hero-banner:after,
+  .landing-hero:after {
+    background: linear-gradient(180deg, #fff5eff2 0%, #fff5efe0 100%);
+  }
+  .landing-hero {
+    min-height: 0;
+    padding: 48px 6%;
+  }
+}
+/* Let the tab bar scroll inside its card instead of widening the page. */
+.profile-layout > * {
+  min-width: 0;
+}
+.nav-cta {
+  white-space: nowrap;
 }

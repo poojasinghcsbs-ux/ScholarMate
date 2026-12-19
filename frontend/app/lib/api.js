@@ -51,6 +51,8 @@ export async function apiRequest(path, options = {}) {
     if (response.status === 401 && token && typeof window !== "undefined") {
       clearSession();
       const here = window.location.pathname + window.location.search;
+      // A full page load on purpose: it drops everything the signed-out page had in memory.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign(`/login?expired=1&next=${encodeURIComponent(here)}`);
     }
     const error = new Error(data?.message || `Something went wrong (${response.status}).`);

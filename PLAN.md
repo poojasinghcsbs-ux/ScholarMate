@@ -164,13 +164,14 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Admins land on the admin area after login and get their own menu; students who open it see that it is for the team.
 - [ ] Review queue for in-app applications: not built, for the reason in phase 4 (every listed scholarship is applied for on its official portal).
 
-### Phase 7: final pass over the frontend
+### Phase 7: final pass over the frontend (done, branch `features`)
 
-- Keep the team's visual design. By now every page has been rebuilt in its phase; this pass checks them together.
-- Every page loads from the API; no hard-coded scholarships.
-- Scholarship card shows status (eligible / maybe / not eligible) and the rule that decides it.
-- Admin pages behind the ADMIN role.
-- Accessibility: labels on every input, keyboard navigation, visible focus, readable contrast.
+- [x] Team's visual design kept; every page checked together as a guest, a student and an admin, on a desktop and a 375px phone screen.
+- [x] Every page loads from the API; no scholarship data in the frontend. The browser keeps only the login session (the old copy of the profile is gone; the top bar shows the account's name and initials). The home page search now opens Find Scholarships with what was typed.
+- [x] Scholarship card shows eligible / maybe / not eligible and the deciding rule: the unmet rule for "not eligible", and for "maybe" the first rule the profile can't answer yet ("Add to your profile to check: …").
+- [x] Admin pages need the ADMIN role (the API checks it on every call); anyone else sees only "Admin area" and a way back.
+- [x] Accessibility: an automated check on every page (labels on every input, names on every button and link, alt text, one h1 and no skipped heading levels, no duplicate ids or positive tabindex, text contrast of 4.5:1, 3:1 for large text) finds nothing. Skip link to the main content, visible focus on every control, `aria-current` on the menu, page titles per page, reduced motion respected, a 404 page.
+- [x] Images through `next/image` (sized and lazy-loaded; banners preloaded); 11 unused images removed. Lint: no errors or warnings.
 
 ### Phase 8: testing and CI
 

@@ -71,8 +71,11 @@ export function matchLine(match, { showHint = false } = {}) {
   switch (match.status) {
     case "ELIGIBLE":
       return match.toConfirm ? "✓ You qualify · one condition to confirm" : "✓ You qualify";
-    case "MAYBE":
-      return `? ${unknown} detail${unknown === 1 ? "" : "s"} missing from your profile`;
+    case "MAYBE": {
+      // Name the condition that can't be checked yet, so the student knows what to add.
+      const first = match.checks.find((c) => c.outcome === "UNKNOWN");
+      return `? Add to your profile to check: ${first.label}${unknown > 1 ? ` (+${unknown - 1} more)` : ""}`;
+    }
     default:
       if (showHint && failed.length === 1) return `✗ ${failed[0].hint}`;
       return `✗ Needs: ${failed[0].label}${failed.length > 1 ? ` (+${failed.length - 1} more)` : ""}`;
