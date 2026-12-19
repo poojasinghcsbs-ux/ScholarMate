@@ -28,3 +28,8 @@ frontend/AGENTS.md
 
 # Uploaded documents (local runs)
 backend/data/
+
+# Test output
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/

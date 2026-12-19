@@ -144,7 +144,8 @@ Student routes all use `/me`: the student is taken from the token, never from an
 ./mvnw test
 ```
 
-- Unit tests: signup and login (including the lock and the per-network limits), the auth controller, and JWT creation and validation, including refusing weak or missing secrets.
-- Integration tests run the whole app on H2 with the real Flyway migrations: sign up, log in, `/me`, duplicate emails, the lock, admin-only routes, CORS, and the profile API.
+- Unit tests: signup and login (the lock and per-network limits), JWT, the eligibility engine, application status history, renewals (when they start, end and repeat), the daily reminder job (which reminders go out, their keys, skipping closed scholarships, one failure not stopping the rest), validation of the sign-up, profile and admin scholarship forms, CSV export and document links.
+- Integration tests run the whole app on H2 with the real Flyway migrations: accounts, profile, scholarships, recommendations, applications and documents, notifications and reminders, and the admin area.
+- `MySqlIntegrationTest` runs the app on a real MySQL 8.4 in Docker (Testcontainers): every migration, the main student flow, Indian-script text, and MySQL's own constraints. It is skipped when Docker isn't running; CI always runs it.
 
-No database or Docker is needed to run them.
+Nothing else needs to be installed: H2 is in memory and Docker is optional.

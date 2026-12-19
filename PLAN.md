@@ -173,11 +173,14 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] Accessibility: an automated check on every page (labels on every input, names on every button and link, alt text, one h1 and no skipped heading levels, no duplicate ids or positive tabindex, text contrast of 4.5:1, 3:1 for large text) finds nothing. Skip link to the main content, visible focus on every control, `aria-current` on the menu, page titles per page, reduced motion respected, a 404 page.
 - [x] Images through `next/image` (sized and lazy-loaded; banners preloaded); 11 unused images removed. Lint: no errors or warnings.
 
-### Phase 8: testing and CI
+### Phase 8: testing and CI (done, branch `features`)
 
-- Backend: unit tests for the engine, status rules, reminders and validation; integration tests against MySQL (Testcontainers).
-- Frontend: component tests for forms; Playwright tests for register, profile, recommendations, apply, admin review.
-- GitHub Actions: build and test both apps on every push and pull request.
+- [x] Backend, 166 tests: new unit tests for application status history, renewals, the daily reminder job (with mocked repositories) and validation (sign-up, profile, Indian states, the admin scholarship form), next to the existing engine tests.
+- [x] Integration tests against MySQL 8.4 with Testcontainers: every migration, the student flow from sign-up to renewal, Indian-script text, and MySQL's unique and check constraints (which H2 doesn't fully copy). Skipped without Docker.
+- [x] Frontend, 29 Vitest tests: match wording, error messages, safe redirects, and the sign-up, login and admin scholarship forms. They found nested labels in the rule editor that made screen readers read each state as "Value Values Kerala"; fixed.
+- [x] Playwright: register, profile, recommendations, track and mark applied, admin marks it awarded and the student is notified, and a student kept out of the admin area.
+- [x] GitHub Actions (`.github/workflows/ci.yml`): backend build and tests (MySQL included), frontend format, lint, unit tests and build, and the Playwright tests, on every push and pull request.
+- [ ] Apply and review inside ScholarMate: not tested because not built (phase 4); the browser test covers tracking an application made on the official portal and the admin's status change instead.
 
 ### Phase 9: deployment
 

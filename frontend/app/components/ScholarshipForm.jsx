@@ -66,10 +66,15 @@ function toRequest(form) {
   };
 }
 
-function Field({ label, error, hint, children, wide }) {
+/**
+ * A labelled control. `group` is for a set of checkboxes: they carry their own labels inside a
+ * fieldset, and a label around them would make each box read as "Value Kerala".
+ */
+function Field({ label, error, hint, children, wide, group }) {
+  const Tag = group ? "div" : "label";
   return (
-    <label className={`field${wide ? " full" : ""}`}>
-      {label}
+    <Tag className={`field${wide ? " full" : ""}`}>
+      {group ? <span aria-hidden="true">{label}</span> : label}
       {children}
       {hint && !error && <small className="field-hint">{hint}</small>}
       {error && (
@@ -77,7 +82,7 @@ function Field({ label, error, hint, children, wide }) {
           {error}
         </small>
       )}
-    </label>
+    </Tag>
   );
 }
 
@@ -126,7 +131,7 @@ function ValuesInput({ spec, rule, onChange }) {
     );
   return (
     <fieldset className={`choice-grid${spec.choices.length > 10 ? " long" : ""}`}>
-      <legend className="visually-hidden">Values</legend>
+      <legend className="visually-hidden">{spec.label}</legend>
       {spec.choices.map((c) => (
         <label key={c} className="check-row">
           <input type="checkbox" checked={rule.values.includes(c)} onChange={() => toggle(c)} />
@@ -214,6 +219,7 @@ function RuleEditor({ index, count, rule, specs, errors, onChange, onMove, onRem
             label="Value"
             error={err("values")}
             wide={rule.operator === "IN" || rule.operator === "NOT_IN"}
+            group={spec.kind === "CHOICE" && (rule.operator === "IN" || rule.operator === "NOT_IN")}
           >
             <ValuesInput spec={spec} rule={rule} onChange={(values) => update({ values })} />
           </Field>

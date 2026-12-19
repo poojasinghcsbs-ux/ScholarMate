@@ -10,13 +10,15 @@ The project is being built in phases; see [PLAN.md](PLAN.md) for the full plan a
 
 Working today:
 
-- Student signup and login (BCrypt-hashed passwords, JWT).
-- Student profile: create, view and update.
-- Scholarship search and detail pages.
-- Applying to a scholarship and viewing application history; admins can change an application's status.
-- A dashboard with application counts and upcoming deadlines.
+- Student signup and login (BCrypt-hashed passwords, JWT) and a profile in three sections.
+- 61 scholarships checked against official sources, each with structured eligibility rules.
+- An eligibility engine that says, for each scholarship, whether the student qualifies and which rule decides it.
+- Tracking applications made on official portals, with document checklists, a document locker and status history.
+- Deadline, new-match and renewal reminders, in the app and by email.
+- An admin area: scholarships and their rules, analytics, CSV exports, application statuses.
+- Tests for both apps and a GitHub Actions pipeline that runs them on every push.
 
-Next up: the real scholarship data with structured eligibility rules, the eligibility engine, and reminders.
+Next up: deployment.
 
 ## Repository layout
 
@@ -52,10 +54,14 @@ npm run dev
 ## Checks
 
 ```bash
-cd backend && ./mvnw test           # backend unit tests
+cd backend && ./mvnw test           # backend unit and integration tests (MySQL ones need Docker)
+cd frontend && npm test             # frontend unit and component tests
+cd frontend && npm run test:e2e     # browser tests; starts its own API and frontend
 cd frontend && npm run lint         # frontend lint
 cd frontend && npm run build        # production build
 ```
+
+GitHub Actions (`.github/workflows/ci.yml`) runs all of these on every push and pull request.
 
 ## Team
 

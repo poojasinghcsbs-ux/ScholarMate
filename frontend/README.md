@@ -25,12 +25,22 @@ If something else already uses port 8080 on your computer, start the backend on 
 
 ## Scripts
 
-| Command          | What it does                           |
-| ---------------- | -------------------------------------- |
-| `npm run dev`    | Development server                     |
-| `npm run build`  | Production build                       |
-| `npm run lint`   | ESLint (Next.js core web vitals rules) |
-| `npm run format` | Format the code with Prettier          |
+| Command            | What it does                           |
+| ------------------ | -------------------------------------- |
+| `npm run dev`      | Development server                     |
+| `npm run build`    | Production build                       |
+| `npm run lint`     | ESLint (Next.js core web vitals rules) |
+| `npm run format`   | Format the code with Prettier          |
+| `npm test`         | Unit and component tests (Vitest)      |
+| `npm run test:e2e` | Browser tests (Playwright)             |
+
+## Tests
+
+`tests/unit` has Vitest tests for the helpers (match wording, error messages, safe redirects after login) and for the sign-up, login and admin scholarship forms, run in jsdom with React Testing Library. They find inputs by their labels, so a missing label fails a test.
+
+`e2e/student-journey.spec.mjs` follows one student in a real browser: sign up, fill the profile, see recommendations, track a scholarship and mark it applied, an admin marks it awarded, and the student is notified; then it checks a student can't use the admin area. Run `npx playwright install chromium` once. `npm run test:e2e` builds the frontend and starts it on port 3100, and starts the API on port 8086 with an in-memory database. Locally it can reuse an API you started yourself on 8086, if you started it with `DEV_ADMIN_PASSWORD` equal to `E2E_ADMIN_PASSWORD`.
+
+The Vitest bundler needs a binary for each platform; the Windows and Linux ones are listed under `optionalDependencies` because npm otherwise leaves them out of the lockfile.
 
 ## Layout
 
