@@ -56,8 +56,9 @@ Students' documents are saved in the folder set by `DOCUMENTS_DIR` (default `./d
 ## Accounts and roles
 
 - Signup always creates a `STUDENT` account, with an empty profile.
-- There is no admin signup. To make an admin, change the role in the database:
-  `UPDATE users SET role = 'ADMIN' WHERE email = '...';` (the admin area comes in phase 6).
+- There is no admin signup, on purpose: signing up doesn't prove you own the email address. To make an admin, sign up normally, then change the role in the database:
+  `UPDATE users SET role = 'ADMIN' WHERE email = '...';` and log in again.
+- For the in-memory dev run, set `DEV_ADMIN_PASSWORD` (8+ characters) before `./mvnw spring-boot:test-run` to get an admin account `admin@example.test` with that password.
 - Passwords: 8 to 100 characters with at least one letter and one number, stored as BCrypt hashes.
 - Five wrong passwords in a row lock the account for 15 minutes. Each network address may also try at most 30 logins per 15 minutes and create at most 10 accounts per hour. Both answer `429` with a `Retry-After` header.
 - Behind a proxy (Render, nginx), set `FORWARD_HEADERS_STRATEGY=framework` so these limits see the visitor's address rather than the proxy's.
@@ -124,6 +125,13 @@ With an `Authorization` header, every scholarship in the list and details also c
 | GET         | `/api/students/me/renewals`                                                  | Renewals of my awarded scholarships                                                               |
 | POST        | `/api/students/me/renewals/{id}/renewed`, `/{id}/stop`                       | "I've renewed it" (`{renewedOn}`) adds next year; stop ends reminders                             |
 | POST        | `/api/admin/reminders/run`                                                   | Run the daily job now (admin only)                                                                |
+| GET         | `/api/admin/analytics`                                                       | Counts for the admin overview (admin only, as are all `/api/admin` routes)                        |
+| GET, POST   | `/api/admin/scholarships`                                                    | All scholarships, including closed ones; add one                                                  |
+| GET, PUT    | `/api/admin/scholarships/{id}`                                               | One scholarship with its rules; save changes (400 lists every problem in `validationErrors`)      |
+| POST        | `/api/admin/scholarships/{id}/close`, `/{id}/reopen`                         | Hide from students or show again                                                                  |
+| GET         | `/api/admin/rule-options`                                                    | Fields, operators and allowed values for rules                                                    |
+| GET         | `/api/admin/applications?status=`                                            | Tracked applications, newest change first                                                         |
+| GET         | `/api/admin/exports/{students,applications,scholarships}.csv`                | CSV exports with no contact details                                                               |
 | PATCH       | `/api/applications/{id}/status`                                              | Change an application's status (admin only)                                                       |
 | GET         | `/api/students/me/dashboard`                                                 | Dashboard summary                                                                                 |
 | GET         | `/api/students/me/recommendations`                                           | Scholarships that aren't closed, grouped: `eligible`, `maybe`, `almost` (missed by one number)    |

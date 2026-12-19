@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo } from "react";
+import { isAdmin } from "../lib/admin";
 import { useUnreadCount } from "../lib/notifications";
 import { clearSession, useSession } from "../lib/session";
 const links = [
@@ -11,6 +12,14 @@ const links = [
   ["◷", "Deadlines", "/deadlines"],
   ["✦", "AI Recommendations", "/recommendations"],
   ["♙", "My Profile", "/profile"],
+  ["♧", "Notifications", "/notifications"],
+  ["⚙", "Settings", "/settings"],
+];
+const adminLinks = [
+  ["▤", "Overview", "/admin"],
+  ["✎", "Manage Scholarships", "/admin/scholarships"],
+  ["▣", "Tracked Applications", "/admin/applications"],
+  ["⌕", "Find Scholarships", "/scholarships"],
   ["♧", "Notifications", "/notifications"],
   ["⚙", "Settings", "/settings"],
 ];
@@ -30,6 +39,8 @@ export function useStudent() {
 }
 export default function Portal({ children, active = "Dashboard" }) {
   const { ready, student, signedIn } = useStudent();
+  const { user } = useSession();
+  const admin = isAdmin(user);
   const unread = useUnreadCount();
   const unreadLabel = unread > 99 ? "99+" : String(unread);
   const logout = () => {
@@ -46,7 +57,7 @@ export default function Portal({ children, active = "Dashboard" }) {
           </b>
         </Link>
         <nav>
-          {links.map(([icon, label, href]) => (
+          {(admin ? adminLinks : links).map(([icon, label, href]) => (
             <Link className={active === label ? "active" : ""} href={href} key={href}>
               <i>{icon}</i>
               {label}
@@ -80,7 +91,7 @@ export default function Portal({ children, active = "Dashboard" }) {
           <img src={student.photo || fallback} alt="" />
           <span className="top-student">
             <strong>{ready && signedIn ? student.fullName || "Student" : "Guest Student"}</strong>
-            <small>{signedIn ? "Student" : "Browse scholarships"}</small>
+            <small>{admin ? "Admin" : signedIn ? "Student" : "Browse scholarships"}</small>
           </span>
         </header>
         {children}

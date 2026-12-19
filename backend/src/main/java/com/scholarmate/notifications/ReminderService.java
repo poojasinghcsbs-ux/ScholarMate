@@ -102,7 +102,8 @@ public class ReminderService {
         for (Long id : ids) {
             sent += safely("deadline reminder for application " + id, () -> inTransaction(() -> {
                 ScholarshipApplication a = applications.findById(id).orElse(null);
-                if (a == null || a.getStatus() != ApplicationStatus.PLANNED) {
+                // Closed by an admin: no reminders for it.
+                if (a == null || a.getStatus() != ApplicationStatus.PLANNED || !a.getScholarship().isActive()) {
                     return 0;
                 }
                 Scholarship s = a.getScholarship();

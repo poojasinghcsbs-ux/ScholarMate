@@ -250,7 +250,7 @@ class ApplicationIntegrationTest {
                         .content(json.writeValueAsString(Map.of("fullName", "Test Student", "email", email,
                                 "password", "Secret123"))))
                 .andExpect(status().isCreated());
-        String response = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+        String response = mvc.perform(post("/api/auth/login").with(fromAddressOf(email)).contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", email, "password", "Secret123"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

@@ -31,4 +31,12 @@ public interface ScholarshipApplicationRepository extends JpaRepository<Scholars
 
     @Query("SELECT a.scholarship.id FROM ScholarshipApplication a WHERE a.student.id = :studentId")
     Set<Long> findScholarshipIdsByStudentId(Long studentId);
+
+    @Query("SELECT a.scholarship.id AS scholarshipId, COUNT(a) AS tracked FROM ScholarshipApplication a "
+            + "GROUP BY a.scholarship.id")
+    List<ScholarshipCounts> countByScholarship();
+
+    long countByScholarshipId(Long scholarshipId);
+
+    List<ScholarshipApplication> findAllByOrderByUpdatedAtDesc();
 }

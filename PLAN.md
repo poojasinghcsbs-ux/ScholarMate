@@ -155,15 +155,14 @@ Frontend pages are rebuilt together with the backend phase that feeds them, so e
 - [x] A status change by an admin notifies the student. Admins can run the daily job by hand (`POST /api/admin/reminders/run`).
 - [x] Pages: Notifications, Deadlines (applications, renewals and matches closing soon, in date order), Renewal Tracking, Settings.
 
-### Phase 6: admin area
+### Phase 6: admin area (done, branch `features`)
 
-- Scholarship create, edit and close, with the rule editor and validation (rules must use known fields and operators).
-- Review queue: eligibility snapshot, statement, documents, decision with a message to the student. (Needs in-app applications first; see phase 4.)
-- Analytics:
-  - students and profile completion;
-  - applications by status, approval rate, amount awarded;
-  - students by category and state.
-- CSV exports with no contact details, and cells escaped against formula injection.
+- [x] Scholarship create, edit, close (hidden from students, reminders stop, nothing deleted) and reopen. The rule editor is built from the API's list of fields, operators and allowed values, and the API checks every rule against the same list (a test confirms all 61 seeded scholarships pass). The form reports every problem at once, by field; links must be https.
+- [x] Analytics: students, recent sign-ups and profile progress; applications by status, award rate (of those with a result) and yearly amount awarded; students by category, course level and state; most tracked scholarships.
+- [x] CSV exports of students, applications and scholarships: students only by internal number (no names, emails or phones), cells starting with = + - @ saved as text, UTF-8 with a byte-order mark for Excel.
+- [x] Tracked applications list with status filter; an admin status change notifies the student.
+- [x] Admins land on the admin area after login and get their own menu; students who open it see that it is for the team.
+- [ ] Review queue for in-app applications: not built, for the reason in phase 4 (every listed scholarship is applied for on its official portal).
 
 ### Phase 7: final pass over the frontend
 

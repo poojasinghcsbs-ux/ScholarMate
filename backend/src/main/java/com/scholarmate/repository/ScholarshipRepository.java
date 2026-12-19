@@ -11,4 +11,10 @@ public interface ScholarshipRepository extends JpaRepository<Scholarship, Long> 
     List<Scholarship> findByActiveTrue();
 
     Optional<Scholarship> findBySlugAndActiveTrue(String slug);
+
+    boolean existsBySlug(String slug);
+
+    boolean existsBySlugAndIdNot(String slug, Long id);
+
+    List<Scholarship> findAllByOrderByTitleAsc();
 }

@@ -46,3 +46,5 @@ Find Scholarships, scholarship details, Recommendations and the Dashboard all lo
 My Applications (`app/applications`) tracks applications made on official portals, with a document checklist and status history per application (`components/ApplicationCard.jsx`), and a second tab for the document locker (`components/DocumentLocker.jsx`). Documents open through short-lived links from the API (`lib/documents.js`).
 
 Notifications, Deadlines, Renewal Tracking and Settings (email choices) use the Phase 5 API. The unread badge in the sidebar and top bar comes from `lib/notifications.js`, which refreshes every two minutes and whenever a page calls `notificationsChanged()`.
+
+The admin area (`app/admin`: Overview, Manage Scholarships with the editor in `components/ScholarshipForm.jsx`, Tracked Applications) is shown to accounts with the ADMIN role; `components/AdminPage.jsx` keeps everyone else out of its content, and the API checks the role on every call.

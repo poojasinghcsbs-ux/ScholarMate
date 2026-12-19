@@ -339,7 +339,7 @@ class NotificationIntegrationTest {
     }
 
     private String login(String email) throws Exception {
-        String response = mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
+        String response = mvc.perform(post("/api/auth/login").with(fromAddressOf(email)).contentType(MediaType.APPLICATION_JSON)
                         .content(json.writeValueAsString(Map.of("email", email, "password", "Secret123"))))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();

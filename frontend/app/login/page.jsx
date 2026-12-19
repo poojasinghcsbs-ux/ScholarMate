@@ -13,7 +13,11 @@ function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
   const next = safeNextPath(params.get("next"));
-  const { signedIn } = useSession();
+  // Admins start in the admin area unless the link asked for a page.
+  const askedFor = params.get("next");
+  const startFor = (user) => (user?.role === "ADMIN" && !askedFor ? "/admin" : next);
+  const { signedIn, user } = useSession();
+  const home = user?.role === "ADMIN" && !askedFor ? "/admin" : next;
   const [form, setForm] = useState({ email: "", password: "" });
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
@@ -21,8 +25,8 @@ function LoginForm() {
 
   // Already logged in (e.g. opened /login in a second tab): go straight on.
   useEffect(() => {
-    if (signedIn && !loading) router.replace(next);
-  }, [signedIn, loading, next, router]);
+    if (signedIn && !loading) router.replace(home);
+  }, [signedIn, loading, home, router]);
 
   const update = (event) => {
     setForm({ ...form, [event.target.name]: event.target.value });
@@ -45,7 +49,7 @@ function LoginForm() {
         body: JSON.stringify({ email: form.email.trim(), password: form.password }),
       });
       saveSession(session);
-      router.replace(next);
+      router.replace(startFor(session.user));
     } catch (error) {
       const { form: formMessage, fields } = describeError(error);
       setErrors(fields);

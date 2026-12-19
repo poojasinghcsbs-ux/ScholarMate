@@ -63,6 +63,11 @@ public class GlobalExceptionHandler {
         return respond(HttpStatus.BAD_REQUEST, ex.getMessage(), fieldErrors);
     }
 
+    @ExceptionHandler(FormErrorsException.class)
+    public ResponseEntity<ErrorResponse> handleFormErrors(FormErrorsException ex) {
+        return respond(HttpStatus.BAD_REQUEST, ex.getMessage(), ex.getErrors());
+    }
+
     @ExceptionHandler(MissingServletRequestPartException.class)
     public ResponseEntity<ErrorResponse> handleMissingPart(MissingServletRequestPartException ex) {
         return respond(HttpStatus.BAD_REQUEST, "Choose a file to upload.", null);
